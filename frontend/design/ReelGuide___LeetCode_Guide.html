@@ -1,0 +1,419 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Two Sum: Breaking Down the Approach — LeetCode Guide — ReelGuide</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e3b3b6accb407c73===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cream': '#F5F0E6',
+        'espresso': '#29251F',
+        'butter': '#F0DF9B',
+        'burnt-orange': '#D76B42',
+        'muted-olive': '#747D55',
+        'dusty-pink': '#D9A49A',
+        'deep-burgundy': '#713C43',
+        'light-surface': '#F5F0E6',
+        'light-on-surface': '#29251F',
+        'light-surface-container-low': '#EFE9DC',
+        'light-surface-container': '#E7E2D8',
+        'light-surface-container-high': '#DED7C9',
+        'light-surface-butter': '#F0DF9B',
+        'light-on-surface-butter': '#29251F',
+        'light-surface-variant': '#E7E2D8',
+        'light-on-surface-variant': '#56423B',
+        'light-outline': '#7A776F',
+        'light-outline-variant': '#CAC6BD',
+        'light-primary': '#29251F',
+        'light-on-primary': '#F5F0E6',
+        'light-secondary': '#713C43',
+        'light-on-secondary': '#F5F0E6',
+        'light-accent-orange': '#D76B42',
+        'light-on-accent-orange': '#27231E',
+        'light-accent-olive': '#747D55',
+        'light-on-accent-olive': '#0B0B0B',
+        'light-accent-pink': '#D9A49A',
+        'light-on-accent-pink': '#29251F',
+        'light-accent-burgundy': '#713C43',
+        'light-on-accent-burgundy': '#F5F0E6',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-success': '#424A27',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#ECF6C5',
+        'light-on-success-container': '#171E02',
+        'light-warning': '#7F2B05',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDBCF',
+        'light-on-warning-container': '#380D00',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'media-zoom': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Shared Navigation Shell -->
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+      <a href="../home-explore/HomeExplore.html" class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-primary text-light-on-primary font-headline font-bold text-title-md border border-light-primary">
+          RG
+        </span>
+        <span class="font-headline font-bold text-title-lg tracking-tight text-light-on-surface">
+          Reel<span class="italic font-semibold">Guide</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="../home-explore/HomeExplore.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-1 transition-colors duration-state-change">
+          Explore
+        </a>
+        <a href="../my-guides/MyGuides.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-1 transition-colors duration-state-change">
+          My Guides
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md">
+        <a href="../upload-video/UploadVideo.html" data-component-id="button-accent-orange" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter transition-colors duration-state-change">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Upload Video</span>
+        </a>
+        <a href="../my-guides/MyGuides.html" aria-label="Account profile Maya Lin" class="inline-flex items-center gap-gutter-xs px-2.5 py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change">
+          <span class="w-6 h-6 rounded-sm bg-light-accent-burgundy text-light-on-accent-burgundy font-label text-label-sm flex items-center justify-center">
+            ML
+          </span>
+          <span class="hidden sm:inline font-label text-label-sm text-light-on-surface">Maya</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl">
+    <!-- Top Contextual Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-lg border-b border-light-outline-variant mb-gutter-xl">
+      <a href="../home-explore/HomeExplore.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface">
+        <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Back to Archive</span>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <button type="button" id="visibility-btn" class="inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded-sm bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-sm transition-colors duration-state-change">
+          <i data-lucide="globe" class="w-4 h-4 text-light-accent-olive" aria-hidden="true"></i>
+          <span id="visibility-label">Public Guide</span>
+        </button>
+
+        <button type="button" class="inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-sm transition-colors duration-state-change">
+          <i data-lucide="share-2" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Share</span>
+        </button>
+
+        <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded-sm bg-light-accent-burgundy text-light-on-accent-burgundy border border-light-accent-burgundy hover:bg-light-primary transition-colors duration-state-change">
+          <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Print / Export PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Two-Column Detail Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left Column: Sticky Original Video Player -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-gutter-md">
+        <div class="bg-light-primary text-light-on-primary border border-light-primary rounded-DEFAULT overflow-hidden">
+          <div class="relative aspect-video bg-light-primary overflow-hidden border-b border-light-outline">
+            <img id="player-frame" src="https://lh3.googleusercontent.com/aida/ALJJyrD0Yibaahzpdyeg9QA6tlxrY6unIa8HoLBB4mNmEOsVihMPu10dz1_crp1z9XMsNJ_dK-FbO-UrS1R2XiCf8QBoTZtmhsVm7-hBU1ZbDVO0wxWwUDbq4GkzJ2r5iEbgyfNAjKeEBjMw1iLClk6HGHrB9dyLF7x0uR-2mD7bBYvl-t8RHbYsebuHmHMrdXQ9QUikCsOJcOHJA6oiBS9ahgzPeH9u_bzDPcQ4T0RdK9g1-BagjKJr5M4X_g" alt="Active video frame from Two Sum walkthrough" class="w-full h-full object-cover" data-stitch-original-src="8038b519ca54c1a8===../../images/coding_two_sum.jpg">
+            <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-sm bg-light-primary text-light-surface-butter border border-light-outline font-mono text-mono-sm tabular-nums">
+              <span id="player-time">02:15</span> / 07:52
+            </div>
+          </div>
+
+          <div class="p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md">
+              <button type="button" aria-label="Play or pause walkthrough" class="w-9 h-9 rounded-sm bg-light-accent-olive text-light-on-accent-olive flex items-center justify-center shrink-0 hover:bg-light-surface-butter transition-colors duration-state-change">
+                <i data-lucide="play" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+              <div class="flex-1 h-2 bg-light-surface-container rounded-sm overflow-hidden">
+                <div id="player-progress" class="h-full bg-light-accent-olive transition-all duration-300" style="width: 28%;"></div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-outline-variant tabular-nums">07:52</span>
+            </div>
+
+            <div class="pt-gutter-sm border-t border-light-outline flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-2 py-0.5 rounded-sm bg-light-accent-olive text-light-on-accent-olive font-label text-label-sm uppercase tracking-wider">
+                  LeetCode
+                </span>
+                <span class="font-body text-body-md text-light-on-primary truncate">
+                  Two Sum: Breaking Down the Approach
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complexity Quick-Ref Card -->
+        <div class="bg-light-surface-container-low border border-light-outline-variant rounded-DEFAULT p-gutter-md grid grid-cols-2 gap-gutter-md">
+          <div>
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant block">Time Complexity</span>
+            <span class="font-mono text-mono-md text-light-on-surface font-bold mt-gutter-xs block tabular-nums">O(n)</span>
+          </div>
+          <div>
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant block">Space Complexity</span>
+            <span class="font-mono text-mono-md text-light-on-surface font-bold mt-gutter-xs block tabular-nums">O(n)</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Structured LeetCode Report -->
+      <article class="lg:col-span-7 flex flex-col gap-gutter-xl">
+        <!-- Problem Masthead -->
+        <header class="flex flex-col gap-gutter-md pb-gutter-xl border-b border-light-outline-variant">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="px-2.5 py-0.5 rounded-sm bg-light-success-container text-light-on-success-container border border-light-success font-label text-label-sm uppercase tracking-wider">
+              Easy
+            </span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">Arrays &amp; Hashing · Python 3</span>
+          </div>
+
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface">
+            1. Two Sum
+          </h1>
+
+          <div class="bg-light-surface-container-low border border-light-outline-variant rounded-DEFAULT p-gutter-lg">
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-accent-burgundy block mb-gutter-xs">Problem Statement</span>
+            <p class="font-body text-body-md text-light-on-surface max-w-prose">
+              Given an array of integers <code class="font-mono text-mono-sm bg-light-surface px-1.5 py-0.5 rounded-sm border border-light-outline-variant">nums</code> and an integer <code class="font-mono text-mono-sm bg-light-surface px-1.5 py-0.5 rounded-sm border border-light-outline-variant">target</code>, return indices of the two numbers such that they add up to <code class="font-mono text-mono-sm bg-light-surface px-1.5 py-0.5 rounded-sm border border-light-outline-variant">target</code>. You may assume each input has exactly one solution, and you may not use the same element twice.
+            </p>
+          </div>
+        </header>
+
+        <!-- Approach Summary & Key Insight -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <div class="bg-light-surface border border-light-outline-variant rounded-DEFAULT p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-success">Approach Summary</span>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Instead of checking every pair with nested loops in O(n²), traverse the array once while storing previously seen values and their indices in a hash map.
+            </p>
+          </div>
+
+          <div class="bg-light-surface-butter border border-light-primary rounded-DEFAULT p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-butter">Key Insight</span>
+            <p class="font-headline text-title-lg text-light-on-surface-butter">
+              At index i, you only need to ask: “Have I already seen (target − nums[i])?”
+            </p>
+          </div>
+        </section>
+
+        <!-- Step-by-Step Explanation -->
+        <section aria-labelledby="explanation-heading" class="flex flex-col gap-gutter-lg">
+          <div class="flex items-baseline justify-between border-b border-light-outline-variant pb-gutter-sm">
+            <h2 id="explanation-heading" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">
+              Step-by-Step Walkthrough
+            </h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">3 moments</span>
+          </div>
+
+          <!-- Step 01 -->
+          <div class="bg-light-surface border border-light-outline-variant rounded-DEFAULT p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex items-baseline gap-gutter-md">
+                <span class="font-headline text-display-lg-mobile text-light-accent-olive tabular-nums">01</span>
+                <h3 class="font-headline text-headline-md text-light-on-surface">Why the brute-force approach stalls</h3>
+              </div>
+              <button type="button" data-seek="00:42" data-frame="../../images/coding_binary_search.jpg" data-pct="10" class="seek-trigger inline-flex items-center gap-gutter-xs px-2.5 py-1 rounded-sm bg-light-surface-butter border border-light-primary font-mono text-mono-sm text-light-on-surface-butter tabular-nums shrink-0 hover:bg-light-accent-orange transition-colors duration-state-change">
+                <i data-lucide="play" class="w-3 h-3" aria-hidden="true"></i>
+                <span>00:42</span>
+              </button>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">
+              Checking every pair (i, j) repeats work on elements we already scanned. For 10,000 items, that means 50 million comparisons.
+            </p>
+            <div class="overflow-hidden rounded-sm border border-light-outline-variant aspect-video">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCeOTTLydjlmA8-r8JMYr3mTT0OroPuvSihLqpsyXYWJg3fe8ZuNxC38jFtnl15qE0Ffemnp9-hW5MY179nlRgnzFNZ2D5Z6LW5EGxTFQvr6vh3RUXlPXpTbgWG7rjZOJGynEFOr7zQOI69qqqIqIJUpCafy0uwbb6A_IJJQWMIa6O6Mue0jb165kTSNVEDiA9IwEJF0gCZuBEFOCKW1DnjAAJ5cSLbrUo18MbuWWK40uhf4tj5WCvTRPwiJV8rSg" alt="Walkthrough frame showing array pair comparison" class="w-full h-full object-cover" data-stitch-original-src="f2c0516bac8898b7===../../images/coding_binary_search.jpg">
+            </div>
+          </div>
+
+          <!-- Step 02 -->
+          <div class="bg-light-surface border border-light-outline-variant rounded-DEFAULT p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex items-baseline gap-gutter-md">
+                <span class="font-headline text-display-lg-mobile text-light-accent-olive tabular-nums">02</span>
+                <h3 class="font-headline text-headline-md text-light-on-surface">Single-pass complement lookup</h3>
+              </div>
+              <button type="button" data-seek="02:15" data-frame="../../images/coding_two_sum.jpg" data-pct="28" class="seek-trigger inline-flex items-center gap-gutter-xs px-2.5 py-1 rounded-sm bg-light-surface-butter border border-light-primary font-mono text-mono-sm text-light-on-surface-butter tabular-nums shrink-0 hover:bg-light-accent-orange transition-colors duration-state-change">
+                <i data-lucide="play" class="w-3 h-3" aria-hidden="true"></i>
+                <span>02:15</span>
+              </button>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">
+              Initialize an empty dictionary <code class="font-mono text-mono-sm bg-light-surface-container-low px-1.5 py-0.5 rounded-sm">seen = {}</code>. On each number <code class="font-mono text-mono-sm bg-light-surface-container-low px-1.5 py-0.5 rounded-sm">num</code>, compute <code class="font-mono text-mono-sm bg-light-surface-container-low px-1.5 py-0.5 rounded-sm">diff = target - num</code>. Check <code class="font-mono text-mono-sm bg-light-surface-container-low px-1.5 py-0.5 rounded-sm">seen</code> before inserting the current index so you never pair an element with itself.
+            </p>
+            <div class="overflow-hidden rounded-sm border border-light-outline-variant aspect-video">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0Yibaahzpdyeg9QA6tlxrY6unIa8HoLBB4mNmEOsVihMPu10dz1_crp1z9XMsNJ_dK-FbO-UrS1R2XiCf8QBoTZtmhsVm7-hBU1ZbDVO0wxWwUDbq4GkzJ2r5iEbgyfNAjKeEBjMw1iLClk6HGHrB9dyLF7x0uR-2mD7bBYvl-t8RHbYsebuHmHMrdXQ9QUikCsOJcOHJA6oiBS9ahgzPeH9u_bzDPcQ4T0RdK9g1-BagjKJr5M4X_g" alt="Walkthrough frame showing Python hash map solution" class="w-full h-full object-cover" data-stitch-original-src="8038b519ca54c1a8===../../images/coding_two_sum.jpg">
+            </div>
+          </div>
+        </section>
+
+        <!-- Extracted Code Block with Syntax Highlighting & Copy -->
+        <section aria-labelledby="code-heading" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 id="code-heading" class="font-headline text-headline-md text-light-on-surface">
+              Extracted Code
+            </h2>
+            <span class="px-2.5 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+              Python 3
+            </span>
+          </div>
+
+          <div class="bg-light-primary text-light-on-primary border border-light-primary rounded-DEFAULT overflow-hidden">
+            <div class="px-gutter-md py-gutter-sm border-b border-light-outline flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-outline-variant">solution.py · 04:30</span>
+              <button type="button" id="copy-code-btn" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-sm bg-light-surface text-light-on-surface font-label text-label-sm hover:bg-light-surface-butter transition-colors duration-state-change">
+                <i data-lucide="copy" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span id="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre id="code-block" class="p-gutter-lg overflow-x-auto font-mono text-mono-md leading-relaxed"><code><span class="text-light-accent-pink">def</span> <span class="text-light-surface-butter">twoSum</span>(nums: list[int], target: int) -&gt; list[int]:
+    seen = {}
+    <span class="text-light-accent-pink">for</span> i, num <span class="text-light-accent-pink">in</span> enumerate(nums):
+        complement = target - num
+        <span class="text-light-accent-pink">if</span> complement <span class="text-light-accent-pink">in</span> seen:
+            <span class="text-light-accent-pink">return</span> [seen[complement], i]
+        seen[num] = i</code></pre>
+          </div>
+        </section>
+
+        <!-- Edge Cases & Common Pitfalls -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <div class="bg-light-surface-container-low border border-light-outline-variant rounded-DEFAULT p-gutter-lg flex flex-col gap-gutter-sm">
+            <h3 class="font-headline text-title-lg text-light-on-surface">Edge Cases</h3>
+            <ul class="list-disc pl-5 flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+              <li>Duplicate values like <code class="font-mono text-mono-sm">[3, 3]</code> with <code class="font-mono text-mono-sm">target = 6</code>.</li>
+              <li>Negative numbers and zero in <code class="font-mono text-mono-sm">nums</code>.</li>
+            </ul>
+          </div>
+
+          <div class="bg-light-accent-pink border border-light-primary rounded-DEFAULT p-gutter-lg flex flex-col gap-gutter-sm">
+            <h3 class="font-headline text-title-lg text-light-on-accent-pink">Common Pitfalls</h3>
+            <ul class="list-disc pl-5 flex flex-col gap-gutter-xs font-body text-body-md text-light-on-accent-pink">
+              <li>Pre-populating the entire dictionary first breaks duplicate handling.</li>
+              <li>Sorting the array loses original indices unless you track pairs.</li>
+            </ul>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+    <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="font-headline font-bold text-title-lg text-light-on-surface">Reel<span class="italic font-semibold">Guide</span></span>
+        <span class="font-body text-body-md text-light-on-surface-variant">— Narrated videos, turned into readable craft.</span>
+      </div>
+      <div class="flex items-center gap-gutter-lg font-label text-label-lg text-light-on-surface-variant">
+        <a href="../home-explore/HomeExplore.html" class="hover:text-light-on-surface">Explore</a>
+        <a href="../my-guides/MyGuides.html" class="hover:text-light-on-surface">My Guides</a>
+        <a href="../upload-video/UploadVideo.html" class="hover:text-light-on-surface">Upload Video</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      const playerTime = document.getElementById('player-time');
+      const playerFrame = document.getElementById('player-frame');
+      const playerProgress = document.getElementById('player-progress');
+      const copyBtn = document.getElementById('copy-code-btn');
+      const copyLabel = document.getElementById('copy-label');
+      const codeBlock = document.getElementById('code-block');
+
+      document.querySelectorAll('.seek-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playerTime.textContent = btn.dataset.seek;
+          playerFrame.src = btn.dataset.frame;
+          playerProgress.style.width = btn.dataset.pct + '%';
+        });
+      });
+
+      copyBtn.addEventListener('click', () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(codeBlock.innerText).catch(() => {});
+        }
+        copyLabel.textContent = 'Copied';
+        setTimeout(() => { copyLabel.textContent = 'Copy'; }, 1500);
+      });
+    });
+  </script>
+
+
+</body></html>

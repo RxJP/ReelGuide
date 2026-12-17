@@ -1,0 +1,467 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReelGuide — Videos are great. Guides are better.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e3b3b6accb407c73===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cream': '#F5F0E6',
+        'espresso': '#29251F',
+        'butter': '#F0DF9B',
+        'burnt-orange': '#D76B42',
+        'muted-olive': '#747D55',
+        'dusty-pink': '#D9A49A',
+        'deep-burgundy': '#713C43',
+        'light-surface': '#F5F0E6',
+        'light-on-surface': '#29251F',
+        'light-surface-container-low': '#EFE9DC',
+        'light-surface-container': '#E7E2D8',
+        'light-surface-container-high': '#DED7C9',
+        'light-surface-butter': '#F0DF9B',
+        'light-on-surface-butter': '#29251F',
+        'light-surface-variant': '#E7E2D8',
+        'light-on-surface-variant': '#56423B',
+        'light-outline': '#7A776F',
+        'light-outline-variant': '#CAC6BD',
+        'light-primary': '#29251F',
+        'light-on-primary': '#F5F0E6',
+        'light-secondary': '#713C43',
+        'light-on-secondary': '#F5F0E6',
+        'light-accent-orange': '#D76B42',
+        'light-on-accent-orange': '#27231E',
+        'light-accent-olive': '#747D55',
+        'light-on-accent-olive': '#0B0B0B',
+        'light-accent-pink': '#D9A49A',
+        'light-on-accent-pink': '#29251F',
+        'light-accent-burgundy': '#713C43',
+        'light-on-accent-burgundy': '#F5F0E6',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-success': '#424A27',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#ECF6C5',
+        'light-on-success-container': '#171E02',
+        'light-warning': '#7F2B05',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDBCF',
+        'light-on-warning-container': '#380D00',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'media-zoom': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Shared Navigation Shell -->
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+      <!-- Left: Brand Wordmark & Typographic Logo -->
+      <a href="HomeExplore.html" class="flex items-center gap-gutter-sm group">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-primary text-light-on-primary font-headline font-bold text-title-md border border-light-primary">
+          RG
+        </span>
+        <span class="font-headline font-bold text-title-lg tracking-tight text-light-on-surface">
+          Reel<span class="italic font-semibold">Guide</span>
+        </span>
+      </a>
+
+      <!-- Center: Primary Nav -->
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="HomeExplore.html" aria-current="page" class="font-label text-label-lg text-light-on-surface border-b-2 border-light-accent-orange py-1">
+          Explore
+        </a>
+        <a href="../my-guides/MyGuides.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-1 transition-colors duration-state-change">
+          My Guides
+        </a>
+      </nav>
+
+      <!-- Right: Upload CTA & Profile -->
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md">
+        <a href="../upload-video/UploadVideo.html" data-component-id="button-accent-orange" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter transition-colors duration-state-change">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Upload Video</span>
+        </a>
+        <a href="../my-guides/MyGuides.html" aria-label="Account profile Maya Lin" class="inline-flex items-center gap-gutter-xs px-2.5 py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change">
+          <span class="w-6 h-6 rounded-sm bg-light-accent-burgundy text-light-on-accent-burgundy font-label text-label-sm flex items-center justify-center">
+            ML
+          </span>
+          <span class="hidden sm:inline font-label text-label-sm text-light-on-surface">Maya</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Asymmetric Split Editorial Hero -->
+    <section class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin pt-gutter-xl pb-section border-b border-light-outline-variant">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <!-- Left Column: Oversized Editorial Headline & CTAs -->
+        <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+          <div class="inline-flex items-center gap-gutter-sm">
+            <span class="px-2.5 py-1 rounded-sm bg-light-surface-butter text-light-on-surface-butter border border-light-primary font-label text-label-sm uppercase tracking-wider">
+              Issue 04 — Visual Knowledge Archive
+            </span>
+          </div>
+
+          <h1 class="font-headline text-display-xl-mobile lg:text-display-xl text-light-on-surface text-balance">
+            Videos are great.<br>
+            <span class="italic text-light-accent-burgundy">Guides are better.</span>
+          </h1>
+
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            Turn the videos you watch into beautiful, structured guides you can actually use.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+            <a href="../upload-video/UploadVideo.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-sm bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-accent-burgundy hover:border-light-accent-burgundy transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Make a guide</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+            </a>
+            <a href="#explore-gallery" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-sm bg-light-surface text-light-on-surface border border-light-primary hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore the library</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Asymmetric Overlapping Magazine Collage -->
+        <div class="lg:col-span-6">
+          <div class="grid grid-cols-12 gap-gutter-md items-start">
+            <!-- Tall Cooking Plate -->
+            <a href="../guide-cookbook/GuideCookbook.html" class="col-span-7 group block bg-light-surface-container-low border border-light-primary rounded-DEFAULT overflow-hidden">
+              <div class="px-gutter-md py-gutter-sm border-b border-light-outline-variant flex items-center justify-between bg-light-surface">
+                <span class="font-label text-label-sm uppercase tracking-wider text-light-accent-burgundy">Plate 01 · Cookbook</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">14:20</span>
+              </div>
+              <div class="overflow-hidden aspect-[3/4]">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCahsN3Pn3M-Iz2tBzgMblWJbETm34_bWt3qlQl4VGC2-_YertADUGL1GUQ_oeRDUrHwkAQUctWBMP3b7d63D4SRitIAreRi9QU6y3zvmqKhzsO4dQ6FO71KOmoO4XxXb8WIjI1RqB8K-pT8YnEt5it9izQ9zlCQLv0N4d3mdIzYYvwv8GErBzCkiLiH2f8L5OLQvbQoS32tMFQsQMAh4JnWHZUoUPZQEKTFyPJnuszMTaf05I" alt="Steaming bowl of homemade tonkotsu ramen with soft-boiled egg" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="118e2c437d921c6a===../../images/ramen_hero.jpg">
+              </div>
+              <div class="p-gutter-md bg-light-surface">
+                <p class="font-headline text-title-lg text-light-on-surface">The Art of Homemade Ramen</p>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant mt-gutter-xs">12 timestamped steps · 8 ingredients</p>
+              </div>
+            </a>
+
+            <!-- Stacked Right Column: Programming Plate + Extracted Guide Card -->
+            <div class="col-span-5 flex flex-col gap-gutter-md lg:mt-8">
+              <a href="../guide-leetcode/GuideLeetCode.html" class="group block bg-light-surface-butter border border-light-primary rounded-DEFAULT overflow-hidden">
+                <div class="px-gutter-md py-gutter-sm border-b border-light-primary flex items-center justify-between">
+                  <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface">Plate 02 · LeetCode</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">09:45</span>
+                </div>
+                <div class="overflow-hidden aspect-[4/3] border-b border-light-primary">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCeOTTLydjlmA8-r8JMYr3mTT0OroPuvSihLqpsyXYWJg3fe8ZuNxC38jFtnl15qE0Ffemnp9-hW5MY179nlRgnzFNZ2D5Z6LW5EGxTFQvr6vh3RUXlPXpTbgWG7rjZOJGynEFOr7zQOI69qqqIqIJUpCafy0uwbb6A_IJJQWMIa6O6Mue0jb165kTSNVEDiA9IwEJF0gCZuBEFOCKW1DnjAAJ5cSLbrUo18MbuWWK40uhf4tj5WCvTRPwiJV8rSg" alt="Mechanical keyboard and monitor showing binary search algorithm diagram" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="f2c0516bac8898b7===../../images/coding_binary_search.jpg">
+                </div>
+                <div class="p-gutter-md">
+                  <p class="font-headline text-title-lg text-light-on-surface-butter">Binary Search Without the Confusion</p>
+                </div>
+              </a>
+
+              <!-- Mini Guide Preview Card -->
+              <div class="bg-light-accent-pink border border-light-primary rounded-DEFAULT p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm uppercase tracking-wider text-light-on-accent-pink">Extracted Moment</span>
+                  <span class="px-2 py-0.5 rounded-sm bg-light-surface text-light-on-surface border border-light-primary font-mono text-mono-sm tabular-nums">04:18</span>
+                </div>
+                <p class="font-headline text-headline-md text-light-on-accent-pink">
+                  “Simmer the tare gently—never let the mirin boil.”
+                </p>
+                <div class="flex items-center gap-gutter-xs text-label-sm font-label text-light-on-accent-pink">
+                  <i data-lucide="play" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Click any step to jump to frame</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Explore Gallery: Pinterest-Inspired Masonry Archive -->
+    <section id="explore-gallery" class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-section">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-xl pb-gutter-lg border-b border-light-outline-variant">
+        <div class="flex items-baseline gap-gutter-md">
+          <span class="font-headline text-display-lg-mobile lg:text-display-lg text-light-accent-orange tabular-nums">01</span>
+          <div>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">
+              Explore the Archive
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Curated video walkthroughs distilled into step-by-step editorial guides.
+            </p>
+          </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" role="tablist" aria-label="Guide categories" class="inline-flex flex-wrap items-center gap-gutter-sm">
+          <button type="button" role="tab" aria-selected="true" data-filter="all" class="filter-btn px-4 py-2 rounded-sm bg-light-primary text-light-on-primary border border-light-primary font-label text-label-lg transition-colors duration-state-change">
+            All
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-filter="cooking" class="filter-btn px-4 py-2 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg transition-colors duration-state-change">
+            Cooking
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-filter="programming" class="filter-btn px-4 py-2 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg transition-colors duration-state-change">
+            Programming
+          </button>
+        </div>
+      </div>
+
+      <!-- Masonry Grid (Varied card heights, ratios, and editorial treatments) -->
+      <div id="masonry-grid" class="columns-1 md:columns-2 lg:columns-3 gap-gutter-lg space-y-gutter-lg">
+
+        <!-- Card 1: The Art of Homemade Ramen (Tall Photo-Driven) -->
+        <article data-category="cooking" class="guide-card break-inside-avoid">
+          <a href="../guide-cookbook/GuideCookbook.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group block bg-light-surface border border-light-outline-variant hover:border-light-primary rounded-DEFAULT overflow-hidden transition-colors duration-state-change">
+            <div class="overflow-hidden aspect-[3/4] border-b border-light-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCahsN3Pn3M-Iz2tBzgMblWJbETm34_bWt3qlQl4VGC2-_YertADUGL1GUQ_oeRDUrHwkAQUctWBMP3b7d63D4SRitIAreRi9QU6y3zvmqKhzsO4dQ6FO71KOmoO4XxXb8WIjI1RqB8K-pT8YnEt5it9izQ9zlCQLv0N4d3mdIzYYvwv8GErBzCkiLiH2f8L5OLQvbQoS32tMFQsQMAh4JnWHZUoUPZQEKTFyPJnuszMTaf05I" alt="Homemade tonkotsu ramen bowl" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="118e2c437d921c6a===../../images/ramen_hero.jpg">
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-2.5 py-0.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange font-label text-label-sm uppercase tracking-wider">
+                  Cooking
+                </span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">14:20</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                The Art of Homemade Ramen
+              </h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Rich pork bone broth, shoyu tare, and six-minute jammy eggs broken down into clear kitchen stages.
+              </p>
+            </div>
+          </a>
+        </article>
+
+        <!-- Card 2: Binary Search Without the Confusion (Butter Yellow Editorial Card) -->
+        <article data-category="programming" class="guide-card break-inside-avoid">
+          <a href="../guide-leetcode/GuideLeetCode.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group block bg-light-surface-butter border border-light-primary rounded-DEFAULT overflow-hidden transition-colors duration-state-change">
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm border-b border-light-primary">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-2.5 py-0.5 rounded-sm bg-light-accent-olive text-light-on-accent-olive font-label text-label-sm uppercase tracking-wider">
+                  Programming
+                </span>
+                <span class="font-mono text-mono-sm text-light-on-surface-butter tabular-nums">09:45</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface-butter">
+                Binary Search Without the Confusion
+              </h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-butter">
+                Why off-by-one bugs happen, how to pick loop invariants, and a clean template for any sorted search.
+              </p>
+            </div>
+            <div class="overflow-hidden aspect-[4/3]">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCeOTTLydjlmA8-r8JMYr3mTT0OroPuvSihLqpsyXYWJg3fe8ZuNxC38jFtnl15qE0Ffemnp9-hW5MY179nlRgnzFNZ2D5Z6LW5EGxTFQvr6vh3RUXlPXpTbgWG7rjZOJGynEFOr7zQOI69qqqIqIJUpCafy0uwbb6A_IJJQWMIa6O6Mue0jb165kTSNVEDiA9IwEJF0gCZuBEFOCKW1DnjAAJ5cSLbrUo18MbuWWK40uhf4tj5WCvTRPwiJV8rSg" alt="Binary search diagram on monitor" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="f2c0516bac8898b7===../../images/coding_binary_search.jpg">
+            </div>
+          </a>
+        </article>
+
+        <!-- Card 3: Making the Perfect Croissant (Landscape + Cream Container) -->
+        <article data-category="cooking" class="guide-card break-inside-avoid">
+          <a href="../guide-cookbook/GuideCookbook.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group block bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary rounded-DEFAULT overflow-hidden transition-colors duration-state-change">
+            <div class="overflow-hidden aspect-[4/3] border-b border-light-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAxUpcUavQuyIXF2vXLSqTr-IznVIdWiWENK0UUyOknrQw17LhNifTNkJfx1dQudDycgkk-jSUuE3CUGyLWHuMWmlQxb2Jxni3lNIlOIbS9TgZCYw36UZpjMA9T3TZPe0jGW5jdUIIee5x901P26Q_3gZZ8wazmFmGGXqOSxFKDqpDE6KuK4xM5i5B2JQEvqgAokTRPdRfS-dUl8Pyu9N7RDmqQ823YwFrXieQqcqMzkP8XejXfV9oJEW0H" alt="Golden laminated croissants cooling on a wire rack" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="b60d36c61764febe===../../images/croissant_pastry.jpg">
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-2.5 py-0.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange font-label text-label-sm uppercase tracking-wider">
+                  Cooking
+                </span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">18:10</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                Making the Perfect Croissant
+              </h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Butter lock-in temperatures, three-fold lamination timing, and honeycomb crumb diagnostics.
+              </p>
+            </div>
+          </a>
+        </article>
+
+        <!-- Card 4: Understanding Dynamic Programming (Dusty Pink Typography-Heavy + Portrait Photo) -->
+        <article data-category="programming" class="guide-card break-inside-avoid">
+          <a href="../guide-leetcode/GuideLeetCode.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group block bg-light-accent-pink border border-light-primary rounded-DEFAULT overflow-hidden transition-colors duration-state-change">
+            <div class="p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-2.5 py-0.5 rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm uppercase tracking-wider">
+                  Programming
+                </span>
+                <span class="font-mono text-mono-sm text-light-on-accent-pink tabular-nums">16:05</span>
+              </div>
+              <h3 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-accent-pink">
+                Understanding Dynamic Programming
+              </h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-accent-pink">
+                From recursive decision trees to bottom-up state tables—visualized step by step on paper.
+              </p>
+              <div class="overflow-hidden aspect-[3/4] rounded-sm border border-light-primary">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrClvur3Sqo942Gzw2wF37BHith2yChTa_5UHHedmm-9h_XRjZCPXs1VRgeIyvIBYwQ3yqhVX5oMZnNPdk-GQ6PYtnqKGDr7ehFrkNiiA1oshzLj6gkOO_fL77ogTGFhOKNaOC762uu_oEIvDo2hx1yhq3QlBn30bMYKVwddkIYKg3Hc6aqwCW7g-Q_7zr3qxYSVV5toPtM45SZlpBPPlMlRabDrh9UWtEE6G01VZiq-K0pttIjYNU_Mf_8" alt="Hand-drawn dynamic programming table in notebook" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="fba26531db566b0c===../../images/coding_dp_notes.jpg">
+              </div>
+            </div>
+          </a>
+        </article>
+
+        <!-- Card 5: Restaurant-Style Butter Chicken (Tall Photo + Deep Burgundy Label) -->
+        <article data-category="cooking" class="guide-card break-inside-avoid">
+          <a href="../guide-cookbook/GuideCookbook.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group block bg-light-surface border border-light-outline-variant hover:border-light-primary rounded-DEFAULT overflow-hidden transition-colors duration-state-change">
+            <div class="overflow-hidden aspect-[3/4] border-b border-light-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDnwm3I44FYKtGpZwY9tGT5Fmwum0w8rxbrddomnK0Bf6c7Fvb1N11EIo2QeeZArh8WonkXTm-MsvSAKdYnfpTpgUKM5FKeKFgnUdrKKgK0DhthVhlzaHIiag1X-E2bJXTaUutbHJrw2mKr4NdxLUGRxyWZZViVG1asGk3gs1lxfxP0zu28hUaCIq5Pyz67lmtGHN4C7kJ3BHIj_nwveTGH2XBZVEPY79q1bmF-bYDD9MSmTxitVy8Vvg" alt="Restaurant-style butter chicken with garlic naan" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="a094f2cedff5eda0===../../images/butter_chicken.jpg">
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-2.5 py-0.5 rounded-sm bg-light-accent-burgundy text-light-on-accent-burgundy font-label text-label-sm uppercase tracking-wider">
+                  Cooking
+                </span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">11:30</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                Restaurant-Style Butter Chicken
+              </h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Charred chicken tikka, velvety kasuri methi makhani gravy, and exact spice-blooming timestamps.
+              </p>
+            </div>
+          </a>
+        </article>
+
+        <!-- Card 6: Two Sum: Breaking Down the Approach (Espresso Ink Contrast Card) -->
+        <article data-category="programming" class="guide-card break-inside-avoid">
+          <a href="../guide-leetcode/GuideLeetCode.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group block bg-light-primary text-light-on-primary border border-light-primary rounded-DEFAULT overflow-hidden transition-colors duration-state-change">
+            <div class="overflow-hidden aspect-video border-b border-light-outline">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0Yibaahzpdyeg9QA6tlxrY6unIa8HoLBB4mNmEOsVihMPu10dz1_crp1z9XMsNJ_dK-FbO-UrS1R2XiCf8QBoTZtmhsVm7-hBU1ZbDVO0wxWwUDbq4GkzJ2r5iEbgyfNAjKeEBjMw1iLClk6HGHrB9dyLF7x0uR-2mD7bBYvl-t8RHbYsebuHmHMrdXQ9QUikCsOJcOHJA6oiBS9ahgzPeH9u_bzDPcQ4T0RdK9g1-BagjKJr5M4X_g" alt="Laptop showing Python code for Two Sum" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="8038b519ca54c1a8===../../images/coding_two_sum.jpg">
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-2.5 py-0.5 rounded-sm bg-light-accent-olive text-light-on-accent-olive font-label text-label-sm uppercase tracking-wider">
+                  Programming
+                </span>
+                <span class="font-mono text-mono-sm text-light-surface-butter tabular-nums">07:52</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-primary">
+                Two Sum: Breaking Down the Approach
+              </h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-outline-variant">
+                Trading quadratic brute force for an O(n) hash map pass—with extracted Python code and edge cases.
+              </p>
+            </div>
+          </a>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Editorial Footer -->
+  <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+    <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="font-headline font-bold text-title-lg text-light-on-surface">Reel<span class="italic font-semibold">Guide</span></span>
+        <span class="font-body text-body-md text-light-on-surface-variant">— Narrated videos, turned into readable craft.</span>
+      </div>
+      <div class="flex items-center gap-gutter-lg font-label text-label-lg text-light-on-surface-variant">
+        <a href="HomeExplore.html" class="hover:text-light-on-surface">Explore</a>
+        <a href="../my-guides/MyGuides.html" class="hover:text-light-on-surface">My Guides</a>
+        <a href="../upload-video/UploadVideo.html" class="hover:text-light-on-surface">Upload Video</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const cards = document.querySelectorAll('.guide-card');
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          filterButtons.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            if (active) {
+              b.className = 'filter-btn px-4 py-2 rounded-sm bg-light-primary text-light-on-primary border border-light-primary font-label text-label-lg transition-colors duration-state-change';
+            } else {
+              b.className = 'filter-btn px-4 py-2 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg transition-colors duration-state-change';
+            }
+          });
+          cards.forEach((card) => {
+            if (filter === 'all' || card.dataset.category === filter) {
+              card.hidden = false;
+            } else {
+              card.hidden = true;
+            }
+          });
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

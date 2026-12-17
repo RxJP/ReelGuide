@@ -1,0 +1,366 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Video — ReelGuide</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e3b3b6accb407c73===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cream': '#F5F0E6',
+        'espresso': '#29251F',
+        'butter': '#F0DF9B',
+        'burnt-orange': '#D76B42',
+        'muted-olive': '#747D55',
+        'dusty-pink': '#D9A49A',
+        'deep-burgundy': '#713C43',
+        'light-surface': '#F5F0E6',
+        'light-on-surface': '#29251F',
+        'light-surface-container-low': '#EFE9DC',
+        'light-surface-container': '#E7E2D8',
+        'light-surface-container-high': '#DED7C9',
+        'light-surface-butter': '#F0DF9B',
+        'light-on-surface-butter': '#29251F',
+        'light-surface-variant': '#E7E2D8',
+        'light-on-surface-variant': '#56423B',
+        'light-outline': '#7A776F',
+        'light-outline-variant': '#CAC6BD',
+        'light-primary': '#29251F',
+        'light-on-primary': '#F5F0E6',
+        'light-secondary': '#713C43',
+        'light-on-secondary': '#F5F0E6',
+        'light-accent-orange': '#D76B42',
+        'light-on-accent-orange': '#27231E',
+        'light-accent-olive': '#747D55',
+        'light-on-accent-olive': '#0B0B0B',
+        'light-accent-pink': '#D9A49A',
+        'light-on-accent-pink': '#29251F',
+        'light-accent-burgundy': '#713C43',
+        'light-on-accent-burgundy': '#F5F0E6',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-success': '#424A27',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#ECF6C5',
+        'light-on-success-container': '#171E02',
+        'light-warning': '#7F2B05',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDBCF',
+        'light-on-warning-container': '#380D00',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'media-zoom': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Shared Navigation Shell -->
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+      <a href="../home-explore/HomeExplore.html" class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-primary text-light-on-primary font-headline font-bold text-title-md border border-light-primary">
+          RG
+        </span>
+        <span class="font-headline font-bold text-title-lg tracking-tight text-light-on-surface">
+          Reel<span class="italic font-semibold">Guide</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="../home-explore/HomeExplore.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-1 transition-colors duration-state-change">
+          Explore
+        </a>
+        <a href="../my-guides/MyGuides.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-1 transition-colors duration-state-change">
+          My Guides
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md">
+        <a href="UploadVideo.html" aria-current="page" data-component-id="button-accent-orange" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Upload Video</span>
+        </a>
+        <a href="../my-guides/MyGuides.html" aria-label="Account profile Maya Lin" class="inline-flex items-center gap-gutter-xs px-2.5 py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change">
+          <span class="w-6 h-6 rounded-sm bg-light-accent-burgundy text-light-on-accent-burgundy font-label text-label-sm flex items-center justify-center">
+            ML
+          </span>
+          <span class="hidden sm:inline font-label text-label-sm text-light-on-surface">Maya</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1120px] w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl md:py-section">
+    <!-- Editorial Page Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md pb-gutter-xl border-b border-light-outline-variant">
+      <div class="flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-sm uppercase tracking-wider text-light-accent-burgundy">
+          Studio Desk · New Edition
+        </span>
+        <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">
+          Got a video? <span class="italic">Let&#39;s make something out of it.</span>
+        </h1>
+      </div>
+      <p class="font-body text-body-md text-light-on-surface-variant max-w-sm">
+        Drop a narrated cooking clip or coding walkthrough. We transcribe, extract key frames, and typeset your guide.
+      </p>
+    </div>
+
+    <form action="../video-processing/VideoProcessing.html" class="mt-gutter-xl flex flex-col gap-gutter-xl">
+      <!-- Step 01: Dashed Upload Zone -->
+      <section aria-labelledby="step-upload" class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-headline text-headline-md text-light-accent-orange tabular-nums">01</span>
+          <h2 id="step-upload" class="font-headline text-headline-md text-light-on-surface">Upload your video</h2>
+        </div>
+
+        <div class="border-2 border-dashed border-light-primary bg-light-surface-container-low rounded-DEFAULT p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-sm bg-light-surface-butter border border-light-primary flex items-center justify-center text-light-on-surface-butter">
+            <i data-lucide="film" class="w-6 h-6" aria-hidden="true"></i>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <p class="font-headline text-title-lg text-light-on-surface">
+              Drag and drop your narrated video here
+            </p>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Supports MP4, MOV, and WebM · Max file size 500 MB · Up to 45 minutes
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+            <button type="button" id="select-video-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-sm bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-accent-burgundy hover:border-light-accent-burgundy transition-colors duration-state-change">
+              <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Select video</span>
+            </button>
+          </div>
+
+          <!-- Upload Progress Bar -->
+          <div id="upload-progress-box" class="w-full max-w-lg mt-gutter-sm bg-light-surface border border-light-outline-variant rounded-sm p-gutter-md text-left">
+            <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <i data-lucide="file-video" class="w-4 h-4 text-light-accent-burgundy" aria-hidden="true"></i>
+                <span class="font-label text-label-lg text-light-on-surface">tonkotsu_ramen_walkthrough.mp4</span>
+              </div>
+              <span id="progress-pct" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">78%</span>
+            </div>
+            <div class="w-full h-2.5 bg-light-surface-container rounded-sm border border-light-outline-variant overflow-hidden">
+              <div id="progress-bar" class="h-full bg-light-accent-orange transition-all duration-300" style="width: 78%;"></div>
+            </div>
+            <div class="flex items-center justify-between mt-gutter-xs">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">184 MB of 236 MB</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">14:20 duration</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 02: Template Selection -->
+      <section aria-labelledby="step-template" class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-headline text-headline-md text-light-accent-orange tabular-nums">02</span>
+          <h2 id="step-template" class="font-headline text-headline-md text-light-on-surface">Choose a guide template</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+          <!-- Cookbook Template Card -->
+          <label class="template-card cursor-pointer group block bg-light-surface-butter border-2 border-light-primary rounded-DEFAULT overflow-hidden transition-colors duration-state-change">
+            <input type="radio" name="template" value="cookbook" checked class="sr-only">
+            <div class="aspect-[16/9] overflow-hidden border-b border-light-primary">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAxUpcUavQuyIXF2vXLSqTr-IznVIdWiWENK0UUyOknrQw17LhNifTNkJfx1dQudDycgkk-jSUuE3CUGyLWHuMWmlQxb2Jxni3lNIlOIbS9TgZCYw36UZpjMA9T3TZPe0jGW5jdUIIee5x901P26Q_3gZZ8wazmFmGGXqOSxFKDqpDE6KuK4xM5i5B2JQEvqgAokTRPdRfS-dUl8Pyu9N7RDmqQ823YwFrXieQqcqMzkP8XejXfV9oJEW0H" alt="Freshly baked croissants on a bakery rack" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="b60d36c61764febe===../../images/croissant_pastry.jpg">
+            </div>
+            <div class="p-gutter-lg flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="px-2.5 py-0.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange font-label text-label-sm uppercase tracking-wider">
+                    Cookbook
+                  </span>
+                </div>
+                <p class="font-headline text-headline-md text-light-on-surface-butter mt-gutter-xs">
+                  From video to recipe. Ingredients, instructions, tips, and all.
+                </p>
+              </div>
+              <span class="check-indicator w-6 h-6 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center shrink-0 mt-1">
+                <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+            </div>
+          </label>
+
+          <!-- LeetCode Template Card -->
+          <label class="template-card cursor-pointer group block bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary rounded-DEFAULT overflow-hidden transition-colors duration-state-change">
+            <input type="radio" name="template" value="leetcode" class="sr-only">
+            <div class="aspect-[16/9] overflow-hidden border-b border-light-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCeOTTLydjlmA8-r8JMYr3mTT0OroPuvSihLqpsyXYWJg3fe8ZuNxC38jFtnl15qE0Ffemnp9-hW5MY179nlRgnzFNZ2D5Z6LW5EGxTFQvr6vh3RUXlPXpTbgWG7rjZOJGynEFOr7zQOI69qqqIqIJUpCafy0uwbb6A_IJJQWMIa6O6Mue0jb165kTSNVEDiA9IwEJF0gCZuBEFOCKW1DnjAAJ5cSLbrUo18MbuWWK40uhf4tj5WCvTRPwiJV8rSg" alt="Mechanical keyboard and programming diagram on monitor" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="f2c0516bac8898b7===../../images/coding_binary_search.jpg">
+            </div>
+            <div class="p-gutter-lg flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="px-2.5 py-0.5 rounded-sm bg-light-accent-olive text-light-on-accent-olive font-label text-label-sm uppercase tracking-wider">
+                    LeetCode
+                  </span>
+                </div>
+                <p class="font-headline text-headline-md text-light-on-surface mt-gutter-xs">
+                  From walkthrough to understanding. Approaches, code, and complexity.
+                </p>
+              </div>
+              <span class="check-indicator w-6 h-6 rounded-sm bg-light-surface border border-light-outline-variant text-transparent flex items-center justify-center shrink-0 mt-1">
+                <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- Step 03: Spoken Language & Submit -->
+      <section aria-labelledby="step-language" class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg pt-gutter-lg border-t border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-baseline gap-gutter-sm">
+            <span class="font-headline text-headline-md text-light-accent-orange tabular-nums">03</span>
+            <h2 id="step-language" class="font-headline text-headline-md text-light-on-surface">Narration language</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <label class="lang-pill cursor-pointer">
+              <input type="radio" name="language" value="en-US" checked class="sr-only">
+              <span class="inline-flex items-center px-4 py-2 rounded-sm bg-light-primary text-light-on-primary border border-light-primary font-label text-label-lg">
+                English (US)
+              </span>
+            </label>
+            <label class="lang-pill cursor-pointer">
+              <input type="radio" name="language" value="en-IN" class="sr-only">
+              <span class="inline-flex items-center px-4 py-2 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg">
+                English (India)
+              </span>
+            </label>
+            <label class="lang-pill cursor-pointer">
+              <input type="radio" name="language" value="hi-IN" class="sr-only">
+              <span class="inline-flex items-center px-4 py-2 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg">
+                Hindi (India)
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" data-component-id="button-accent-orange" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-7 py-3.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Start Building Guide</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </section>
+    </form>
+  </main>
+
+  <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+    <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="font-headline font-bold text-title-lg text-light-on-surface">Reel<span class="italic font-semibold">Guide</span></span>
+        <span class="font-body text-body-md text-light-on-surface-variant">— Narrated videos, turned into readable craft.</span>
+      </div>
+      <div class="flex items-center gap-gutter-lg font-label text-label-lg text-light-on-surface-variant">
+        <a href="../home-explore/HomeExplore.html" class="hover:text-light-on-surface">Explore</a>
+        <a href="../my-guides/MyGuides.html" class="hover:text-light-on-surface">My Guides</a>
+        <a href="UploadVideo.html" class="hover:text-light-on-surface">Upload Video</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const selectBtn = document.getElementById('select-video-btn');
+      const progressBar = document.getElementById('progress-bar');
+      const progressPct = document.getElementById('progress-pct');
+
+      selectBtn.addEventListener('click', () => {
+        let pct = 15;
+        progressBar.style.width = pct + '%';
+        progressPct.textContent = pct + '%';
+        const timer = setInterval(() => {
+          pct += 17;
+          if (pct >= 100) {
+            pct = 100;
+            clearInterval(timer);
+          }
+          progressBar.style.width = pct + '%';
+          progressPct.textContent = pct + '%';
+        }, 250);
+      });
+
+      document.querySelectorAll('.lang-pill input').forEach((input) => {
+        input.addEventListener('change', () => {
+          document.querySelectorAll('.lang-pill span').forEach((span) => {
+            span.className = 'inline-flex items-center px-4 py-2 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg';
+          });
+          input.nextElementSibling.className = 'inline-flex items-center px-4 py-2 rounded-sm bg-light-primary text-light-on-primary border border-light-primary font-label text-label-lg';
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

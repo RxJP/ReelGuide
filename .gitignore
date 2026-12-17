@@ -1,0 +1,24 @@
+# Local-only development docs
+BACKEND_INTEGRATION.md
+DEV_PLAN.md
+
+# Local-only agent context and progress logs
+progress/
+
+# Local dev script logs
+.dev-logs/
+
+# ReelGuide AWS deploy artifacts (state contains account resource IDs)
+infra/.state.*.json
+infra/.build/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+
+# OS / editor noise
+.DS_Store
+*.log

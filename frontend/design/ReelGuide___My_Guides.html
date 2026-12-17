@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Guides — ReelGuide</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e3b3b6accb407c73===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cream': '#F5F0E6',
+        'espresso': '#29251F',
+        'butter': '#F0DF9B',
+        'burnt-orange': '#D76B42',
+        'muted-olive': '#747D55',
+        'dusty-pink': '#D9A49A',
+        'deep-burgundy': '#713C43',
+        'light-surface': '#F5F0E6',
+        'light-on-surface': '#29251F',
+        'light-surface-container-low': '#EFE9DC',
+        'light-surface-container': '#E7E2D8',
+        'light-surface-container-high': '#DED7C9',
+        'light-surface-butter': '#F0DF9B',
+        'light-on-surface-butter': '#29251F',
+        'light-surface-variant': '#E7E2D8',
+        'light-on-surface-variant': '#56423B',
+        'light-outline': '#7A776F',
+        'light-outline-variant': '#CAC6BD',
+        'light-primary': '#29251F',
+        'light-on-primary': '#F5F0E6',
+        'light-secondary': '#713C43',
+        'light-on-secondary': '#F5F0E6',
+        'light-accent-orange': '#D76B42',
+        'light-on-accent-orange': '#27231E',
+        'light-accent-olive': '#747D55',
+        'light-on-accent-olive': '#0B0B0B',
+        'light-accent-pink': '#D9A49A',
+        'light-on-accent-pink': '#29251F',
+        'light-accent-burgundy': '#713C43',
+        'light-on-accent-burgundy': '#F5F0E6',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-success': '#424A27',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#ECF6C5',
+        'light-on-success-container': '#171E02',
+        'light-warning': '#7F2B05',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDBCF',
+        'light-on-warning-container': '#380D00',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'media-zoom': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Shared Navigation Shell -->
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+      <a href="../home-explore/HomeExplore.html" class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-primary text-light-on-primary font-headline font-bold text-title-md border border-light-primary">
+          RG
+        </span>
+        <span class="font-headline font-bold text-title-lg tracking-tight text-light-on-surface">
+          Reel<span class="italic font-semibold">Guide</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="../home-explore/HomeExplore.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-1 transition-colors duration-state-change">
+          Explore
+        </a>
+        <a href="MyGuides.html" aria-current="page" class="font-label text-label-lg text-light-on-surface border-b-2 border-light-accent-orange py-1">
+          My Guides
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md">
+        <a href="../upload-video/UploadVideo.html" data-component-id="button-accent-orange" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter transition-colors duration-state-change">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Upload Video</span>
+        </a>
+        <a href="MyGuides.html" aria-label="Account profile Maya Lin" class="inline-flex items-center gap-gutter-xs px-2.5 py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change">
+          <span class="w-6 h-6 rounded-sm bg-light-accent-burgundy text-light-on-accent-burgundy font-label text-label-sm flex items-center justify-center">
+            ML
+          </span>
+          <span class="hidden sm:inline font-label text-label-sm text-light-on-surface">Maya</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl md:py-section">
+    <!-- Editorial Library Header + Status Filters -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg pb-gutter-xl border-b border-light-outline-variant">
+      <div class="flex items-baseline gap-gutter-md">
+        <span class="font-headline text-display-lg-mobile lg:text-display-lg text-light-accent-burgundy tabular-nums">03</span>
+        <div>
+          <h1 class="font-headline text-display-lg-mobile lg:text-headline-lg text-light-on-surface">
+            My Guides
+          </h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Your personal studio archive of uploaded videos and typeset guides.
+          </p>
+        </div>
+      </div>
+
+      <!-- Status Filters -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" role="tablist" aria-label="Filter library by status" class="inline-flex flex-wrap items-center gap-gutter-sm">
+        <button type="button" role="tab" aria-selected="true" data-status="all" class="status-filter px-4 py-2 rounded-sm bg-light-primary text-light-on-primary border border-light-primary font-label text-label-lg">
+          All
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-status="completed" class="status-filter px-4 py-2 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg">
+          Completed
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-status="processing" class="status-filter px-4 py-2 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg">
+          Processing
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-status="failed" class="status-filter px-4 py-2 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg">
+          Failed
+        </button>
+      </div>
+    </div>
+
+    <!-- Library Grid (Covers all 6 statuses with subtle editorial card variations) -->
+    <div class="mt-gutter-xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+      <!-- Item 1: Completed (Cookbook) -->
+      <article data-group="completed" class="library-card bg-light-surface border border-light-outline-variant hover:border-light-primary rounded-DEFAULT overflow-hidden flex flex-col justify-between transition-colors duration-state-change">
+        <div>
+          <a href="../guide-cookbook/GuideCookbook.html" class="block overflow-hidden aspect-[4/3] border-b border-light-outline-variant group">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCahsN3Pn3M-Iz2tBzgMblWJbETm34_bWt3qlQl4VGC2-_YertADUGL1GUQ_oeRDUrHwkAQUctWBMP3b7d63D4SRitIAreRi9QU6y3zvmqKhzsO4dQ6FO71KOmoO4XxXb8WIjI1RqB8K-pT8YnEt5it9izQ9zlCQLv0N4d3mdIzYYvwv8GErBzCkiLiH2f8L5OLQvbQoS32tMFQsQMAh4JnWHZUoUPZQEKTFyPJnuszMTaf05I" alt="The Art of Homemade Ramen" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="118e2c437d921c6a===../../images/ramen_hero.jpg">
+          </a>
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-2 py-0.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange font-label text-label-sm uppercase tracking-wider">Cookbook</span>
+              <span class="px-2 py-0.5 rounded-sm bg-light-success-container text-light-on-success-container border border-light-success font-label text-label-sm">Completed</span>
+            </div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">
+              <a href="../guide-cookbook/GuideCookbook.html" class="hover:underline underline-offset-4">The Art of Homemade Ramen</a>
+            </h2>
+          </div>
+        </div>
+        <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Dec 16, 2026</span>
+          <a href="../guide-cookbook/GuideCookbook.html" class="font-label text-label-sm text-light-on-surface hover:text-light-accent-burgundy inline-flex items-center gap-gutter-xs">
+            <span>Read guide</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          </a>
+        </div>
+      </article>
+
+      <!-- Item 2: Completed (LeetCode, Butter Yellow Plate) -->
+      <article data-group="completed" class="library-card bg-light-surface-butter border border-light-primary rounded-DEFAULT overflow-hidden flex flex-col justify-between transition-colors duration-state-change">
+        <div>
+          <a href="../guide-leetcode/GuideLeetCode.html" class="block overflow-hidden aspect-[4/3] border-b border-light-primary group">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0Yibaahzpdyeg9QA6tlxrY6unIa8HoLBB4mNmEOsVihMPu10dz1_crp1z9XMsNJ_dK-FbO-UrS1R2XiCf8QBoTZtmhsVm7-hBU1ZbDVO0wxWwUDbq4GkzJ2r5iEbgyfNAjKeEBjMw1iLClk6HGHrB9dyLF7x0uR-2mD7bBYvl-t8RHbYsebuHmHMrdXQ9QUikCsOJcOHJA6oiBS9ahgzPeH9u_bzDPcQ4T0RdK9g1-BagjKJr5M4X_g" alt="Two Sum: Breaking Down the Approach" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="8038b519ca54c1a8===../../images/coding_two_sum.jpg">
+          </a>
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-2 py-0.5 rounded-sm bg-light-accent-olive text-light-on-accent-olive font-label text-label-sm uppercase tracking-wider">LeetCode</span>
+              <span class="px-2 py-0.5 rounded-sm bg-light-success-container text-light-on-success-container border border-light-success font-label text-label-sm">Completed</span>
+            </div>
+            <h2 class="font-headline text-headline-md text-light-on-surface-butter">
+              <a href="../guide-leetcode/GuideLeetCode.html" class="hover:underline underline-offset-4">Two Sum: Breaking Down the Approach</a>
+            </h2>
+          </div>
+        </div>
+        <div class="px-gutter-lg py-gutter-md border-t border-light-primary flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-light-on-surface-butter tabular-nums">Dec 15, 2026</span>
+          <a href="../guide-leetcode/GuideLeetCode.html" class="font-label text-label-sm text-light-on-surface-butter inline-flex items-center gap-gutter-xs">
+            <span>Read guide</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          </a>
+        </div>
+      </article>
+
+      <!-- Item 3: Extracting Frames (Processing) -->
+      <article data-group="processing" class="library-card bg-light-surface-container-low border border-light-outline-variant rounded-DEFAULT overflow-hidden flex flex-col justify-between">
+        <div>
+          <a href="../video-processing/VideoProcessing.html" class="block overflow-hidden aspect-[4/3] border-b border-light-outline-variant group">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAxUpcUavQuyIXF2vXLSqTr-IznVIdWiWENK0UUyOknrQw17LhNifTNkJfx1dQudDycgkk-jSUuE3CUGyLWHuMWmlQxb2Jxni3lNIlOIbS9TgZCYw36UZpjMA9T3TZPe0jGW5jdUIIee5x901P26Q_3gZZ8wazmFmGGXqOSxFKDqpDE6KuK4xM5i5B2JQEvqgAokTRPdRfS-dUl8Pyu9N7RDmqQ823YwFrXieQqcqMzkP8XejXfV9oJEW0H" alt="Making the Perfect Croissant" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="b60d36c61764febe===../../images/croissant_pastry.jpg">
+          </a>
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-2 py-0.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange font-label text-label-sm uppercase tracking-wider">Cookbook</span>
+              <span class="px-2 py-0.5 rounded-sm bg-light-warning-container text-light-on-warning-container border border-light-warning font-label text-label-sm">Extracting Frames</span>
+            </div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">
+              <a href="../video-processing/VideoProcessing.html" class="hover:underline underline-offset-4">Making the Perfect Croissant</a>
+            </h2>
+          </div>
+        </div>
+        <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Dec 16, 2026</span>
+          <a href="../video-processing/VideoProcessing.html" class="font-label text-label-sm text-light-accent-burgundy inline-flex items-center gap-gutter-xs">
+            <span>View progress</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          </a>
+        </div>
+      </article>
+
+      <!-- Item 4: Generating (Processing) -->
+      <article data-group="processing" class="library-card bg-light-surface border border-light-outline-variant rounded-DEFAULT overflow-hidden flex flex-col justify-between">
+        <div>
+          <a href="../video-processing/VideoProcessing.html" class="block overflow-hidden aspect-[4/3] border-b border-light-outline-variant group">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrClvur3Sqo942Gzw2wF37BHith2yChTa_5UHHedmm-9h_XRjZCPXs1VRgeIyvIBYwQ3yqhVX5oMZnNPdk-GQ6PYtnqKGDr7ehFrkNiiA1oshzLj6gkOO_fL77ogTGFhOKNaOC762uu_oEIvDo2hx1yhq3QlBn30bMYKVwddkIYKg3Hc6aqwCW7g-Q_7zr3qxYSVV5toPtM45SZlpBPPlMlRabDrh9UWtEE6G01VZiq-K0pttIjYNU_Mf_8" alt="Understanding Dynamic Programming" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="fba26531db566b0c===../../images/coding_dp_notes.jpg">
+          </a>
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-2 py-0.5 rounded-sm bg-light-accent-olive text-light-on-accent-olive font-label text-label-sm uppercase tracking-wider">LeetCode</span>
+              <span class="px-2 py-0.5 rounded-sm bg-light-surface-butter text-light-on-surface-butter border border-light-primary font-label text-label-sm">Generating</span>
+            </div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">
+              <a href="../video-processing/VideoProcessing.html" class="hover:underline underline-offset-4">Understanding Dynamic Programming</a>
+            </h2>
+          </div>
+        </div>
+        <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Dec 16, 2026</span>
+          <a href="../video-processing/VideoProcessing.html" class="font-label text-label-sm text-light-accent-burgundy inline-flex items-center gap-gutter-xs">
+            <span>View progress</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          </a>
+        </div>
+      </article>
+
+      <!-- Item 5: Transcribing & Uploaded (Processing) -->
+      <article data-group="processing" class="library-card bg-light-surface border border-light-outline-variant rounded-DEFAULT overflow-hidden flex flex-col justify-between">
+        <div>
+          <a href="../video-processing/VideoProcessing.html" class="block overflow-hidden aspect-[4/3] border-b border-light-outline-variant group">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCeOTTLydjlmA8-r8JMYr3mTT0OroPuvSihLqpsyXYWJg3fe8ZuNxC38jFtnl15qE0Ffemnp9-hW5MY179nlRgnzFNZ2D5Z6LW5EGxTFQvr6vh3RUXlPXpTbgWG7rjZOJGynEFOr7zQOI69qqqIqIJUpCafy0uwbb6A_IJJQWMIa6O6Mue0jb165kTSNVEDiA9IwEJF0gCZuBEFOCKW1DnjAAJ5cSLbrUo18MbuWWK40uhf4tj5WCvTRPwiJV8rSg" alt="Binary Search Without the Confusion" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-media-zoom" data-stitch-original-src="f2c0516bac8898b7===../../images/coding_binary_search.jpg">
+          </a>
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-2 py-0.5 rounded-sm bg-light-accent-olive text-light-on-accent-olive font-label text-label-sm uppercase tracking-wider">LeetCode</span>
+              <span class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface border border-light-outline-variant font-label text-label-sm">Transcribing</span>
+            </div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">
+              <a href="../video-processing/VideoProcessing.html" class="hover:underline underline-offset-4">Binary Search Without the Confusion</a>
+            </h2>
+          </div>
+        </div>
+        <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Dec 16, 2026</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Uploaded 4m ago</span>
+        </div>
+      </article>
+
+      <!-- Item 6: Failed (With Retry Action) -->
+      <article data-group="failed" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="library-card bg-light-surface border border-light-error rounded-DEFAULT overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="overflow-hidden aspect-[4/3] border-b border-light-error">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDnwm3I44FYKtGpZwY9tGT5Fmwum0w8rxbrddomnK0Bf6c7Fvb1N11EIo2QeeZArh8WonkXTm-MsvSAKdYnfpTpgUKM5FKeKFgnUdrKKgK0DhthVhlzaHIiag1X-E2bJXTaUutbHJrw2mKr4NdxLUGRxyWZZViVG1asGk3gs1lxfxP0zu28hUaCIq5Pyz67lmtGHN4C7kJ3BHIj_nwveTGH2XBZVEPY79q1bmF-bYDD9MSmTxitVy8Vvg" alt="Restaurant-Style Butter Chicken" class="w-full h-full object-cover opacity-85" data-stitch-original-src="a094f2cedff5eda0===../../images/butter_chicken.jpg">
+          </div>
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-2 py-0.5 rounded-sm bg-light-accent-burgundy text-light-on-accent-burgundy font-label text-label-sm uppercase tracking-wider">Cookbook</span>
+              <span class="px-2 py-0.5 rounded-sm bg-light-error-container text-light-on-error-container border border-light-error font-label text-label-sm">Failed</span>
+            </div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">
+              Restaurant-Style Butter Chicken
+            </h2>
+            <p class="font-body text-body-md text-light-error">
+              Audio transcription timed out on the second segment.
+            </p>
+          </div>
+        </div>
+        <footer class="px-gutter-lg py-gutter-md border-t border-light-error bg-light-error-container flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-light-on-error-container tabular-nums">Dec 13, 2026</span>
+          <a href="../video-processing/VideoProcessing.html" class="inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-sm bg-light-error text-light-on-error font-label text-label-sm hover:bg-light-primary transition-colors duration-state-change">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Retry</span>
+          </a>
+        </footer>
+      </article>
+
+    </div>
+  </main>
+
+  <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+    <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="font-headline font-bold text-title-lg text-light-on-surface">Reel<span class="italic font-semibold">Guide</span></span>
+        <span class="font-body text-body-md text-light-on-surface-variant">— Narrated videos, turned into readable craft.</span>
+      </div>
+      <div class="flex items-center gap-gutter-lg font-label text-label-lg text-light-on-surface-variant">
+        <a href="../home-explore/HomeExplore.html" class="hover:text-light-on-surface">Explore</a>
+        <a href="MyGuides.html" class="hover:text-light-on-surface">My Guides</a>
+        <a href="../upload-video/UploadVideo.html" class="hover:text-light-on-surface">Upload Video</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      const filterBtns = document.querySelectorAll('.status-filter');
+      const cards = document.querySelectorAll('.library-card');
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const status = btn.dataset.status;
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.className = active
+              ? 'status-filter px-4 py-2 rounded-sm bg-light-primary text-light-on-primary border border-light-primary font-label text-label-lg'
+              : 'status-filter px-4 py-2 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg';
+          });
+          cards.forEach((card) => {
+            card.hidden = !(status === 'all' || card.dataset.group === status);
+          });
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

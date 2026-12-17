@@ -1,0 +1,13 @@
+ReelGuide is an AI-powered platform that transforms narrated how-to videos into beautifully structured, interactive guides.
+Users can upload cooking videos or LeetCode walkthroughs. The platform processes the video using AWS services, transcribes its audio, generates a structured guide using AI, and extracts relevant video frames to accompany individual instructions.
+ReelGuide supports two templates:
+
+
+Cookbook: Converts cooking videos into digital editorial-style recipe books containing ingredients, quantities, preparation instructions, cooking tips, timestamps, and relevant video frames.
+
+LeetCode: Converts programming walkthroughs into structured technical guides containing problem statements, approaches, key insights, step-by-step explanations, extracted code, time and space complexity, edge cases, and pitfalls.
+A key feature is timestamp synchronization: clicking an instruction or ingredient takes the user directly to the corresponding moment in the original video.
+The platform also includes video uploading, processing status tracking, personal guide management, public guide discovery through an Explore gallery, and PDF export.
+Design direction: Funky editorial / neo-retro aesthetic. Warm cream backgrounds, expressive serif typography, tasteful accent colours, asymmetric layouts, and Pinterest-inspired visual discovery. Cookbook reports should resemble beautifully designed digital recipe books, while LeetCode reports should feel like technical editorial publications.
+The overall experience should be visually distinctive, intuitive, functional, and content-first rather than resembling a generic AI SaaS dashboard.
+Technology: React, Vite, TypeScript, Tailwind CSS, and AWS services including S3, Lambda, Step Functions, Transcribe, Bedrock, DynamoDB, API Gateway, Cognito, and Amplify. You can hotlink images from the html
