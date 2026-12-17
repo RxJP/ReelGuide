@@ -1,0 +1,646 @@
+import type { GuideRecord } from './types';
+
+export const SEED_GUIDES: GuideRecord[] = [
+  {
+    id: 'homemade-ramen',
+    title: 'The Art of Homemade Ramen',
+    summary:
+      'Rich pork bone broth, shoyu tare, and six-minute jammy eggs broken down into clear kitchen stages.',
+    template: 'cookbook',
+    category: 'cooking',
+    status: 'completed',
+    statusLabel: 'Completed',
+    isPublic: true,
+    duration: '14:20',
+    durationSeconds: 860,
+    createdAtLabel: 'Dec 16, 2026',
+    coverImage: '/images/ramen_hero.jpg',
+    exploreAspect: '3/4',
+    exploreCardTone: 'default',
+    myGuidesTone: 'default',
+    language: 'en-US',
+    languageDisplay: 'English (US)',
+    videoFileName: 'tonkotsu_ramen_walkthrough.mp4',
+    videoFileSizeLabel: '236 MB',
+    videoResolution: '1280×720 MP4',
+    cookbook: {
+      editionNumber: 'Cookbook Edition · No. 14',
+      plateLabel: 'Plate 01',
+      kicker: 'Small Batch / Comfort Food',
+      headlinePrefix: 'The Art of Making',
+      headlineItalic: 'Homemade Ramen',
+      summary:
+        'A comforting bowl of rich, slow-simmered broth, springy alkaline noodles, and carefully balanced toppings—translated from kitchen walkthrough to your countertop.',
+      prepTime: '45 mins',
+      cookTime: '3 hrs',
+      servings: '4 bowls',
+      yieldNote: 'Yields 4 generous bowls',
+      keyComponentNote:
+        'Marinate the eggs in the same shoyu-mirin tare you use for the broth.',
+      keyComponentFrameUrl: '/images/ramen_hero.jpg',
+      ingredients: [
+        {
+          quantity: '1.5',
+          unit: 'kg',
+          name: 'Pork femur & chicken backs',
+          note: 'Cold-rinsed and split for marrow',
+          seekTime: '00:45',
+          seekSeconds: 45,
+          chapter: '01 · Bones & Stock',
+          frameUrl: '/images/ramen_hero.jpg',
+          progressPct: 6,
+        },
+        {
+          quantity: '15',
+          unit: 'g',
+          name: 'Dried kombu & 4 shiitake caps',
+          note: 'Wiped clean, never washed',
+          seekTime: '01:30',
+          seekSeconds: 90,
+          chapter: '01 · Aromatics',
+          frameUrl: '/images/ramen_hero.jpg',
+          progressPct: 12,
+        },
+        {
+          quantity: '120',
+          unit: 'ml',
+          name: 'Usukuchi soy sauce + 60 ml mirin',
+          note: 'Steeped gently below a boil',
+          seekTime: '04:18',
+          seekSeconds: 258,
+          chapter: '02 · Shoyu Tare',
+          frameUrl: '/images/ramen_hero.jpg',
+          progressPct: 30,
+        },
+        {
+          quantity: '4',
+          unit: 'large',
+          name: 'Cold pasture-raised eggs',
+          note: 'Straight from fridge to pot',
+          seekTime: '06:50',
+          seekSeconds: 410,
+          chapter: '02 · Ajitama Eggs',
+          frameUrl: '/images/ramen_hero.jpg',
+          progressPct: 48,
+        },
+        {
+          quantity: '400',
+          unit: 'g',
+          name: 'Fresh alkaline ramen noodles',
+          note: 'Loosened before boiling',
+          seekTime: '09:12',
+          seekSeconds: 552,
+          chapter: '03 · Noodles',
+          frameUrl: '/images/ramen_hero.jpg',
+          progressPct: 64,
+        },
+        {
+          quantity: '4',
+          unit: 'slices',
+          name: 'Seared chashu & 2 scallions',
+          note: 'Thinly sliced on a sharp bias',
+          seekTime: '10:40',
+          seekSeconds: 640,
+          chapter: '03 · Toppings',
+          frameUrl: '/images/ramen_hero.jpg',
+          progressPct: 75,
+        },
+      ],
+      steps: [
+        {
+          stepNumber: '01',
+          sectionTag: 'Preparation',
+          title: 'Blanch the bones and build the golden stock',
+          description:
+            'Cover the pork femur and chicken backs with cold water, bring to a hard boil for 8 minutes, then drain and rinse every bone under cold water. Refill and simmer gently at 92°C for 3 hours, adding charred ginger and garlic in the final 45 minutes.',
+          seekTime: '02:15',
+          seekSeconds: 135,
+          chapter: '01 · Golden Stock',
+          frameUrl: '/images/ramen_hero.jpg',
+          progressPct: 18,
+          layout: 'text-left',
+        },
+        {
+          stepNumber: '02',
+          sectionTag: 'Infusion',
+          title: 'Six-minute jammy eggs & tare steep',
+          description:
+            'Lower cold eggs directly into gently boiling water for 6 minutes and 30 seconds, then plunge into an ice bath for 10 minutes before peeling. Submerge peeled eggs in a 1:1:3 mix of soy sauce, mirin, and water for at least 4 hours.',
+          seekTime: '06:50',
+          seekSeconds: 410,
+          chapter: '02 · Ajitama Eggs',
+          frameUrl: '/images/ramen_hero.jpg',
+          progressPct: 48,
+          layout: 'frame-left',
+        },
+        {
+          stepNumber: '03',
+          sectionTag: 'Assembly',
+          title: 'Warm the bowls & assemble fast',
+          description:
+            'Spoon 35 ml of shoyu tare and 1 tbsp aroma oil into pre-warmed ceramic bowls. Ladle in 350 ml of piping hot broth, fold in drained 90-second noodles, and crown with seared chashu, halved ajitama, nori, and sliced scallions.',
+          seekTime: '11:20',
+          seekSeconds: 680,
+          chapter: '03 · Final Assembly',
+          frameUrl: '/images/ramen_hero.jpg',
+          progressPct: 80,
+          layout: 'full-plate',
+        },
+      ],
+      chefQuote:
+        '“Keep the lid slightly cracked while simmering—steam escapes without clouding the broth, giving you a clean, golden finish.”',
+      chefNotes: [
+        {
+          label: 'Shortcut Broth',
+          tone: 'cream',
+          text: 'No pork femur? Use 1.8 kg chicken wings and backs for a faster 2-hour collagen-rich tori paitan.',
+        },
+        {
+          label: 'Pantry Swap & Keeping',
+          tone: 'pink',
+          text: 'Swap mirin for dry sake plus 1 tsp raw cane sugar. Leftover tare keeps refrigerated in glass for up to 3 weeks.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'two-sum',
+    title: 'Two Sum: Breaking Down the Approach',
+    summary:
+      'Trading quadratic brute force for an O(n) hash map pass—with extracted Python code and edge cases.',
+    template: 'leetcode',
+    category: 'programming',
+    status: 'completed',
+    statusLabel: 'Completed',
+    isPublic: true,
+    duration: '07:52',
+    durationSeconds: 472,
+    createdAtLabel: 'Dec 15, 2026',
+    coverImage: '/images/coding_two_sum.jpg',
+    exploreAspect: 'video',
+    exploreCardTone: 'espresso',
+    myGuidesTone: 'butter',
+    language: 'en-US',
+    languageDisplay: 'English (US)',
+    videoFileName: 'leetcode_01_two_sum_walkthrough.mp4',
+    videoFileSizeLabel: '118 MB',
+    videoResolution: '1920×1080 MP4',
+    leetcode: {
+      difficulty: 'Easy',
+      topicTag: 'Arrays & Hashing',
+      languageLabel: 'Python 3',
+      problemNumberTitle: '1. Two Sum',
+      problemStatement:
+        'Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`. You may assume each input has exactly one solution, and you may not use the same element twice.',
+      approachSummary:
+        'Instead of checking every pair with nested loops in O(n²), traverse the array once while storing previously seen values and their indices in a hash map.',
+      keyInsight:
+        'At index i, you only need to ask: “Have I already seen (target − nums[i])?”',
+      timeComplexity: 'O(n)',
+      spaceComplexity: 'O(n)',
+      steps: [
+        {
+          stepNumber: '01',
+          title: 'Why the brute-force approach stalls',
+          description:
+            'Checking every pair (i, j) repeats work on elements we already scanned. For 10,000 items, that means 50 million comparisons.',
+          seekTime: '00:42',
+          seekSeconds: 42,
+          frameUrl: '/images/coding_binary_search.jpg',
+          progressPct: 10,
+        },
+        {
+          stepNumber: '02',
+          title: 'Single-pass complement lookup',
+          description:
+            'Initialize an empty dictionary `seen = {}`. On each number `num`, compute `diff = target - num`. Check `seen` before inserting the current index so you never pair an element with itself.',
+          seekTime: '02:15',
+          seekSeconds: 135,
+          frameUrl: '/images/coding_two_sum.jpg',
+          progressPct: 28,
+        },
+      ],
+      codeFileName: 'solution.py',
+      codeTimestamp: '04:30',
+      codeSnippet: `def twoSum(nums: list[int], target: int) -> list[int]:
+    seen = {}
+    for i, num in enumerate(nums):
+        complement = target - num
+        if complement in seen:
+            return [seen[complement], i]
+        seen[num] = i`,
+      edgeCases: [
+        'Duplicate values like `[3, 3]` with `target = 6`.',
+        'Negative numbers and zero in `nums`.',
+      ],
+      pitfalls: [
+        'Pre-populating the entire dictionary first breaks duplicate handling.',
+        'Sorting the array loses original indices unless you track pairs.',
+      ],
+    },
+  },
+  {
+    id: 'binary-search',
+    title: 'Binary Search Without the Confusion',
+    summary:
+      'Why off-by-one bugs happen, how to pick loop invariants, and a clean template for any sorted search.',
+    template: 'leetcode',
+    category: 'programming',
+    status: 'transcribing',
+    statusLabel: 'Transcribing',
+    isPublic: true,
+    duration: '09:45',
+    durationSeconds: 585,
+    createdAtLabel: 'Dec 16, 2026',
+    uploadedAgoLabel: 'Uploaded 4m ago',
+    coverImage: '/images/coding_binary_search.jpg',
+    exploreAspect: '4/3',
+    exploreCardTone: 'butter',
+    myGuidesTone: 'default',
+    language: 'en-US',
+    languageDisplay: 'English (US)',
+    videoFileName: 'binary_search_invariants.mp4',
+    videoFileSizeLabel: '142 MB',
+    videoResolution: '1920×1080 MP4',
+    leetcode: {
+      difficulty: 'Medium',
+      topicTag: 'Binary Search',
+      languageLabel: 'Python 3',
+      problemNumberTitle: '704. Binary Search & Bounds',
+      problemStatement:
+        'Given a sorted array of distinct integers `nums` and a `target` value, return the index if the target is found, or the lower-bound insertion position in `O(log n)` runtime.',
+      approachSummary:
+        'Fix a closed search interval `[left, right]` and preserve the invariant that any valid answer remains strictly inside the bounds on every iteration.',
+      keyInsight:
+        'Use `mid = left + (right - left) // 2` and shrink past `mid` with `mid ± 1` so intervals never stall.',
+      timeComplexity: 'O(log n)',
+      spaceComplexity: 'O(1)',
+      steps: [
+        {
+          stepNumber: '01',
+          title: 'Choose one interval convention and stick to it',
+          description:
+            'Mixing `while left <= right` with `right = mid` is the primary source of infinite loops. Decide upfront whether `right` is inclusive (`len(nums) - 1`) or exclusive (`len(nums)`).',
+          seekTime: '01:18',
+          seekSeconds: 78,
+          frameUrl: '/images/coding_binary_search.jpg',
+          progressPct: 16,
+        },
+        {
+          stepNumber: '02',
+          title: 'Trace the midpoint update safely',
+          description:
+            'When `nums[mid] < target`, every index up to and including `mid` is too small, so assign `left = mid + 1`. Otherwise narrow the upper bound with `right = mid - 1`.',
+          seekTime: '05:10',
+          seekSeconds: 310,
+          frameUrl: '/images/coding_two_sum.jpg',
+          progressPct: 54,
+        },
+      ],
+      codeFileName: 'binary_search.py',
+      codeTimestamp: '07:12',
+      codeSnippet: `def search(nums: list[int], target: int) -> int:
+    left, right = 0, len(nums) - 1
+    while left <= right:
+        mid = left + (right - left) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1`,
+      edgeCases: [
+        'Single-element array `[5]` with `target = 5` or `target = 2`.',
+        'Target smaller than `nums[0]` or larger than `nums[-1]`.',
+      ],
+      pitfalls: [
+        'Using `right = mid` inside a `left <= right` loop causes an infinite loop on 1-element windows.',
+        'Forgetting integer overflow protection in typed languages (`(left + right) // 2`).',
+      ],
+    },
+  },
+  {
+    id: 'perfect-croissant',
+    title: 'Making the Perfect Croissant',
+    summary:
+      'Butter lock-in temperatures, three-fold lamination timing, and honeycomb crumb diagnostics.',
+    template: 'cookbook',
+    category: 'cooking',
+    status: 'extracting_frames',
+    statusLabel: 'Extracting Frames',
+    isPublic: true,
+    duration: '18:10',
+    durationSeconds: 1090,
+    createdAtLabel: 'Dec 16, 2026',
+    coverImage: '/images/croissant_pastry.jpg',
+    exploreAspect: '4/3',
+    exploreCardTone: 'cream-low',
+    myGuidesTone: 'cream-low',
+    language: 'en-US',
+    languageDisplay: 'English (US)',
+    videoFileName: 'laminated_croissants_atelier.mp4',
+    videoFileSizeLabel: '312 MB',
+    videoResolution: '1920×1080 MP4',
+    cookbook: {
+      editionNumber: 'Cookbook Edition · No. 09',
+      plateLabel: 'Plate 03',
+      kicker: 'Viennoiserie / Laminated Dough',
+      headlinePrefix: 'Making the',
+      headlineItalic: 'Perfect Croissant',
+      summary:
+        'Crisp, shattering pastry shells and open honeycomb interiors come down to keeping your butter plastic at 14°C during every fold.',
+      prepTime: '2 hrs',
+      cookTime: '18 mins',
+      servings: '12 pastries',
+      yieldNote: 'Yields 12 bakery-size croissants',
+      keyComponentNote:
+        'Chill the détrempe for 30 minutes between folds so gluten relaxes before rolling.',
+      keyComponentFrameUrl: '/images/croissant_pastry.jpg',
+      ingredients: [
+        {
+          quantity: '500',
+          unit: 'g',
+          name: 'High-protein bread flour',
+          note: '12% protein for elastic layers',
+          seekTime: '01:12',
+          seekSeconds: 72,
+          chapter: '01 · Détrempe',
+          frameUrl: '/images/croissant_pastry.jpg',
+          progressPct: 8,
+        },
+        {
+          quantity: '280',
+          unit: 'g',
+          name: '84% butterfat European butter',
+          note: 'Shaped into a 20×20 cm slab',
+          seekTime: '04:05',
+          seekSeconds: 245,
+          chapter: '02 · Beurrage Lock-In',
+          frameUrl: '/images/croissant_pastry.jpg',
+          progressPct: 24,
+        },
+        {
+          quantity: '240',
+          unit: 'ml',
+          name: 'Cold whole milk + 10 g fresh yeast',
+          note: 'Keeps initial dough temp low',
+          seekTime: '02:00',
+          seekSeconds: 120,
+          chapter: '01 · Hydration',
+          frameUrl: '/images/croissant_pastry.jpg',
+          progressPct: 14,
+        },
+        {
+          quantity: '55',
+          unit: 'g',
+          name: 'Caster sugar & 10 g sea salt',
+          note: 'Balanced caramelization',
+          seekTime: '02:40',
+          seekSeconds: 160,
+          chapter: '01 · Seasoning',
+          frameUrl: '/images/croissant_pastry.jpg',
+          progressPct: 18,
+        },
+      ],
+      steps: [
+        {
+          stepNumber: '01',
+          sectionTag: 'Lamination',
+          title: 'Match dough and butter plasticity before lock-in',
+          description:
+            'Roll the chilled détrempe into a cross-shaped envelope around the 14°C butter block. Seal the seams cleanly so butter never squeezes out during the first letter fold.',
+          seekTime: '05:20',
+          seekSeconds: 320,
+          chapter: '02 · First Fold',
+          frameUrl: '/images/croissant_pastry.jpg',
+          progressPct: 32,
+          layout: 'text-left',
+        },
+        {
+          stepNumber: '02',
+          sectionTag: 'Proof & Bake',
+          title: 'Slow 26°C proof until jiggly, then bake high',
+          description:
+            'Proof shaped triangles for 2.5 hours at 26°C until they double and wobble gently when nudged. Brush with egg yolk and cream, then bake at 200°C for 18 minutes.',
+          seekTime: '14:10',
+          seekSeconds: 850,
+          chapter: '03 · Final Bake',
+          frameUrl: '/images/croissant_pastry.jpg',
+          progressPct: 78,
+          layout: 'full-plate',
+        },
+      ],
+      chefQuote:
+        '“If the butter feels brittle enough to crack, wait three minutes; if it smudges on your fingertip, chill immediately.”',
+      chefNotes: [
+        {
+          label: 'Kitchen Temperature',
+          tone: 'cream',
+          text: 'Work on marble or a chilled stainless tray if your kitchen exceeds 23°C.',
+        },
+        {
+          label: 'Overnight Schedule',
+          tone: 'pink',
+          text: 'Freeze unproofed shaped croissants on parchment for up to 3 weeks; thaw overnight in the fridge before proofing.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'dynamic-programming',
+    title: 'Understanding Dynamic Programming',
+    summary:
+      'From recursive decision trees to bottom-up state tables—visualized step by step on paper.',
+    template: 'leetcode',
+    category: 'programming',
+    status: 'generating',
+    statusLabel: 'Generating',
+    isPublic: true,
+    duration: '16:05',
+    durationSeconds: 965,
+    createdAtLabel: 'Dec 16, 2026',
+    coverImage: '/images/coding_dp_notes.jpg',
+    exploreAspect: '3/4',
+    exploreCardTone: 'pink',
+    myGuidesTone: 'default',
+    language: 'en-US',
+    languageDisplay: 'English (US)',
+    videoFileName: 'dp_state_transitions_notes.mp4',
+    videoFileSizeLabel: '204 MB',
+    videoResolution: '1920×1080 MP4',
+    leetcode: {
+      difficulty: 'Medium',
+      topicTag: '2D Dynamic Programming',
+      languageLabel: 'Python 3',
+      problemNumberTitle: '1143. Longest Common Subsequence',
+      problemStatement:
+        'Given two strings `text1` and `text2`, return the length of their longest common subsequence. A subsequence is derived by deleting zero or more characters without changing the relative order.',
+      approachSummary:
+        'Define `dp[i][j]` as the LCS length for prefixes `text1[:i]` and `text2[:j]`, then fill the grid bottom-up from empty prefixes.',
+      keyInsight:
+        'When characters match, advance diagonally (`1 + dp[i-1][j-1]`); otherwise take the best of skipping either character.',
+      timeComplexity: 'O(m · n)',
+      spaceComplexity: 'O(m · n)',
+      steps: [
+        {
+          stepNumber: '01',
+          title: 'Draw the recursive subproblem tree first',
+          description:
+            'Spot overlapping `(i, j)` pairs in the recursion tree before touching arrays. Any state that depends solely on `(i, j)` maps directly to a 2D table cell.',
+          seekTime: '03:12',
+          seekSeconds: 192,
+          frameUrl: '/images/coding_dp_notes.jpg',
+          progressPct: 22,
+        },
+        {
+          stepNumber: '02',
+          title: 'Fill the grid from row 1 to m',
+          description:
+            'Pad row 0 and column 0 with zeros as clean base cases so every recurrence reads valid neighbors without boundary `if` checks.',
+          seekTime: '09:40',
+          seekSeconds: 580,
+          frameUrl: '/images/coding_dp_notes.jpg',
+          progressPct: 60,
+        },
+      ],
+      codeFileName: 'lcs_dp.py',
+      codeTimestamp: '12:15',
+      codeSnippet: `def longestCommonSubsequence(text1: str, text2: str) -> int:
+    m, n = len(text1), len(text2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if text1[i - 1] == text2[j - 1]:
+                dp[i][j] = 1 + dp[i - 1][j - 1]
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+    return dp[m][n]`,
+      edgeCases: [
+        'Completely disjoint strings returning `0`.',
+        'Identical strings returning `len(text1)`.',
+      ],
+      pitfalls: [
+        'Off-by-one indexing when mapping 1-based `dp` cells back to 0-based string indices.',
+        'Forgetting to pad row 0 / col 0 with zeros.',
+      ],
+    },
+  },
+  {
+    id: 'butter-chicken',
+    title: 'Restaurant-Style Butter Chicken',
+    summary:
+      'Charred chicken tikka, velvety kasuri methi makhani gravy, and exact spice-blooming timestamps.',
+    template: 'cookbook',
+    category: 'cooking',
+    status: 'failed',
+    statusLabel: 'Failed',
+    isPublic: true,
+    duration: '11:30',
+    durationSeconds: 690,
+    createdAtLabel: 'Dec 13, 2026',
+    errorMessage: 'Audio transcription timed out on the second segment.',
+    coverImage: '/images/butter_chicken.jpg',
+    exploreAspect: '3/4',
+    exploreCardTone: 'default',
+    myGuidesTone: 'default',
+    language: 'en-IN',
+    languageDisplay: 'English (India)',
+    videoFileName: 'butter_chicken_makhani.mp4',
+    videoFileSizeLabel: '190 MB',
+    videoResolution: '1280×720 MP4',
+    cookbook: {
+      editionNumber: 'Cookbook Edition · No. 11',
+      plateLabel: 'Plate 05',
+      kicker: 'Slow Simmer / Classic Curry',
+      headlinePrefix: 'Restaurant-Style',
+      headlineItalic: 'Butter Chicken',
+      summary:
+        'Charred yogurt-marinated thighs folded into a silky, strained tomato-cashew makhani sauce finished with toasted kasuri methi.',
+      prepTime: '30 mins',
+      cookTime: '45 mins',
+      servings: '4 servings',
+      yieldNote: 'Yields 4 generous servings with naan',
+      keyComponentNote:
+        'Rub dried fenugreek leaves between your palms before finishing so aromatic oils bloom cleanly.',
+      keyComponentFrameUrl: '/images/butter_chicken.jpg',
+      ingredients: [
+        {
+          quantity: '750',
+          unit: 'g',
+          name: 'Boneless chicken thighs',
+          note: 'Cut into 4 cm bite-sized pieces',
+          seekTime: '00:55',
+          seekSeconds: 55,
+          chapter: '01 · Marinade',
+          frameUrl: '/images/butter_chicken.jpg',
+          progressPct: 10,
+        },
+        {
+          quantity: '6',
+          unit: 'ripe',
+          name: 'Roma tomatoes & 25 g raw cashews',
+          note: 'Simmered until skins slip, then blended',
+          seekTime: '04:10',
+          seekSeconds: 250,
+          chapter: '02 · Makhani Base',
+          frameUrl: '/images/butter_chicken.jpg',
+          progressPct: 36,
+        },
+        {
+          quantity: '60',
+          unit: 'g',
+          name: 'Cold unsalted butter + 80 ml cream',
+          note: 'Whisked in off the heat for gloss',
+          seekTime: '08:45',
+          seekSeconds: 525,
+          chapter: '03 · Emulsion',
+          frameUrl: '/images/butter_chicken.jpg',
+          progressPct: 76,
+        },
+      ],
+      steps: [
+        {
+          stepNumber: '01',
+          sectionTag: 'Sear',
+          title: 'Blister the marinated chicken over high heat',
+          description:
+            'Coat chicken in hung yogurt, Kashmiri chili, ginger-garlic paste, and mustard oil. Broil or sear in a smoking cast-iron skillet until edges char.',
+          seekTime: '02:20',
+          seekSeconds: 140,
+          chapter: '01 · Tikka Char',
+          frameUrl: '/images/butter_chicken.jpg',
+          progressPct: 22,
+          layout: 'text-left',
+        },
+        {
+          stepNumber: '02',
+          sectionTag: 'Velvet Finish',
+          title: 'Blend, pass through a fine sieve, and finish',
+          description:
+            'Puree simmered tomatoes, cashews, and cardamom pods until silky, strain through a chinois, then fold in charred chicken, cold butter, and crushed kasuri methi.',
+          seekTime: '09:15',
+          seekSeconds: 555,
+          chapter: '03 · Makhani Finish',
+          frameUrl: '/images/butter_chicken.jpg',
+          progressPct: 82,
+          layout: 'full-plate',
+        },
+      ],
+      chefQuote:
+        '“Passing the tomato-cashew puree through a fine mesh sieve is the quiet secret behind that restaurant-velvet sheen.”',
+      chefNotes: [
+        {
+          label: 'Mild Heat Swap',
+          tone: 'cream',
+          text: 'Kashmiri chili powder gives vibrant brick-red color without overwhelming heat.',
+        },
+        {
+          label: 'Next-Day Depth',
+          tone: 'pink',
+          text: 'The makhani base tastes even deeper the next day; reheat gently with a splash of water.',
+        },
+      ],
+    },
+  },
+];
