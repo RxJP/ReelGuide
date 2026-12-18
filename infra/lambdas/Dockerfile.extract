@@ -1,0 +1,25 @@
+# ReelGuide FFmpeg frame-extraction Lambda container.
+#
+# Built by `python3 infra/deploy.py apply` from a staged build context that
+# contains:
+#   - Dockerfile (this file)
+#   - index.mjs (esbuild bundle of backend/src/aws/lambda/extract-frames.ts)
+#   - assets/placeholders/{cookbook,leetcode}.jpg
+#
+# Static FFmpeg/FFprobe binaries are copied from the mwader/static-ffmpeg
+# image because the AWS Lambda Node.js 20 base (Amazon Linux 2023) repositories
+# do not ship an `ffmpeg` package.
+FROM mwader/static-ffmpeg:latest AS ffmpeg
+
+FROM public.ecr.aws/lambda/nodejs:20
+
+COPY --from=ffmpeg /ffmpeg /usr/local/bin/ffmpeg
+COPY --from=ffmpeg /ffprobe /usr/local/bin/ffprobe
+RUN chmod 0755 /usr/local/bin/ffmpeg /usr/local/bin/ffprobe
+
+WORKDIR ${LAMBDA_TASK_ROOT}
+
+COPY index.mjs ${LAMBDA_TASK_ROOT}/index.mjs
+COPY assets ${LAMBDA_TASK_ROOT}/assets
+
+CMD ["index.handler"]
