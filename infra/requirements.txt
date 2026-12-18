@@ -1,0 +1,3 @@
+# ReelGuide AWS deployment scripts (boto3 only)
+boto3>=1.34,<2
+botocore>=1.34,<2
