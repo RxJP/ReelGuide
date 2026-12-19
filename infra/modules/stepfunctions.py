@@ -99,6 +99,36 @@ def _needs_logging_update(
     return current_arns != desired_arns
 
 
+def _is_log_destination_auth_error(exc: Exception) -> bool:
+    response = getattr(exc, "response", None)
+    if not isinstance(response, dict):
+        return False
+    error = response.get("Error")
+    if not isinstance(error, dict):
+        return False
+    return (
+        str(error.get("Code") or "") == "AccessDeniedException"
+        and "log destination" in str(error.get("Message") or "").lower()
+    )
+
+
+def _wait_for_log_delivery_iam(
+    fn: Any, *, label: str, log: LogFn | None, attempts: int = 10
+) -> Any:
+    for attempt in range(1, attempts + 1):
+        try:
+            return fn()
+        except Exception as exc:
+            if not _is_log_destination_auth_error(exc) or attempt >= attempts:
+                raise
+            emit(
+                log,
+                f"  {label}: waiting for IAM log-delivery permissions to propagate "
+                f"(attempt {attempt}/{attempts})",
+            )
+            time.sleep(5)
+
+
 def ensure_state_machine(
     client: Any, config: DeployConfig, log: LogFn | None = None
 ) -> dict[str, Any]:
@@ -110,14 +140,18 @@ def ensure_state_machine(
 
     if existing is None:
         emit(log, f"Creating Step Functions state machine: {config.state_machine_name}")
-        created = client.create_state_machine(
-            name=config.state_machine_name,
-            definition=definition,
-            roleArn=role_arn,
-            type="STANDARD",
-            loggingConfiguration=logging,
-            tracingConfiguration={"enabled": False},
-            tags=config.sfn_tags(),
+        created = _wait_for_log_delivery_iam(
+            lambda: client.create_state_machine(
+                name=config.state_machine_name,
+                definition=definition,
+                roleArn=role_arn,
+                type="STANDARD",
+                loggingConfiguration=logging,
+                tracingConfiguration={"enabled": False},
+                tags=config.sfn_tags(),
+            ),
+            label="CreateStateMachine",
+            log=log,
         )
         state_machine_arn = str(created["stateMachineArn"])
         updated = True
@@ -150,7 +184,11 @@ def ensure_state_machine(
                 "loggingConfiguration": logging,
                 "tracingConfiguration": {"enabled": False},
             }
-            client.update_state_machine(**kwargs)
+            _wait_for_log_delivery_iam(
+                lambda: client.update_state_machine(**kwargs),
+                label="UpdateStateMachine",
+                log=log,
+            )
             updated = True
         else:
             emit(log, f"Step Functions state machine up to date: {config.state_machine_name}")

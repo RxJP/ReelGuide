@@ -98,7 +98,6 @@ def _ensure_user_pool(
         },
         AdminCreateUserConfig={
             "AllowAdminCreateUserOnly": True,
-            "UnusedAccountValidityDays": 7,
         },
         UserPoolTags=config.tag_dict(),
     )

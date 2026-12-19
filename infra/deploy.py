@@ -230,6 +230,9 @@ def build_outputs(config: DeployConfig, state: dict[str, Any]) -> dict[str, Any]
     api_url = str(api.get("invoke_url") or api.get("api_endpoint") or "")
     if api_url:
         frontend_env["NEXT_PUBLIC_API_BASE_URL"] = api_url
+    assets_base_url = str(cf.get("base_url") or "")
+    if assets_base_url:
+        frontend_env["NEXT_PUBLIC_ASSETS_BASE_URL"] = assets_base_url
     if cog.get("user_pool_id"):
         frontend_env["NEXT_PUBLIC_COGNITO_USER_POOL_ID"] = str(cog["user_pool_id"])
     if cog.get("client_id"):
@@ -241,7 +244,10 @@ def build_outputs(config: DeployConfig, state: dict[str, Any]) -> dict[str, Any]
         "stage": config.stage,
         "region": config.region,
         "apiBaseUrl": api_url,
-        "assetsBaseUrl": str(cf.get("base_url", "")),
+        "assetsBaseUrl": assets_base_url,
+        "assetDelivery": (
+            "cloudfront" if cf.get("distribution_arn") else "s3-presigned"
+        ),
         "userPoolId": str(cog.get("user_pool_id", "")),
         "userPoolClientId": str(cog.get("client_id", "")),
         "cognitoRegion": config.region,
@@ -265,6 +271,7 @@ def print_outputs(outputs: dict[str, Any]) -> None:
         "region",
         "apiBaseUrl",
         "assetsBaseUrl",
+        "assetDelivery",
         "userPoolId",
         "userPoolClientId",
         "guidesTable",
@@ -364,15 +371,28 @@ def apply_command(args: argparse.Namespace) -> int:
         save_state(config, state)
 
         section("CloudFront distribution and origin access control")
-        cf_info = cloudfront.ensure_cloudfront(
-            clients["cloudfront"], config, log
-        )
+        try:
+            cf_info = cloudfront.ensure_cloudfront(
+                clients["cloudfront"], config, log
+            )
+        except Exception as exc:
+            if not cloudfront.is_account_verification_error(exc):
+                raise
+            cf_info = cloudfront.fallback_assets_info(config, exc)
+            log(f"CloudFront is unavailable on this account: {exc}")
+            log(
+                "Falling back to private S3 assets with API-signed GET URLs. "
+                "Re-run apply after AWS verifies the account to enable CloudFront."
+            )
         resources["cloudfront"] = cf_info
         save_state(config, state)
-        s3.ensure_cloudfront_bucket_policy(
-            clients["s3"], config, cf_info["distribution_arn"], log
-        )
-        resources["s3"]["cloudfront_bucket_policy"] = True
+        if cf_info.get("distribution_arn"):
+            s3.ensure_cloudfront_bucket_policy(
+                clients["s3"], config, cf_info["distribution_arn"], log
+            )
+            resources["s3"]["cloudfront_bucket_policy"] = True
+        else:
+            resources["s3"]["cloudfront_bucket_policy"] = False
         save_state(config, state)
 
         section("Lambda functions")

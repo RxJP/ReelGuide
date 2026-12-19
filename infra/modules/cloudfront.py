@@ -206,6 +206,46 @@ def _wait_distribution_deployed(client: Any, distribution_id: str) -> None:
     )
 
 
+def is_account_verification_error(exc: Exception) -> bool:
+    """Detects the fresh-account restriction on creating CloudFront resources."""
+    response = getattr(exc, "response", None)
+    if not isinstance(response, dict):
+        return False
+    error = response.get("Error")
+    if not isinstance(error, dict):
+        return False
+    code = str(error.get("Code") or "")
+    message = str(error.get("Message") or "").lower()
+    return code in {"AccessDenied", "AccessDeniedException"} and (
+        "must be verified" in message
+        or "account must be verified" in message
+    )
+
+
+def fallback_assets_info(
+    config: DeployConfig, exc: Exception
+) -> dict[str, Any]:
+    """State/output info when CloudFront is skipped due to account verification."""
+    response = getattr(exc, "response", None)
+    error = response.get("Error") if isinstance(response, dict) else None
+    message = (
+        str(error.get("Message"))
+        if isinstance(error, dict) and error.get("Message")
+        else str(exc)
+    )
+    return {
+        "enabled": False,
+        "fallback": True,
+        "base_url": config.s3_assets_base_url,
+        "distribution_id": None,
+        "distribution_arn": None,
+        "domain_name": None,
+        "etag": None,
+        "updated": False,
+        "skipped_reason": message,
+    }
+
+
 def ensure_cloudfront(
     client: Any, config: DeployConfig, log: LogFn | None = None
 ) -> dict[str, Any]:

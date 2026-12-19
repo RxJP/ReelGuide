@@ -35,10 +35,10 @@ All resources are stage-prefixed (`reelguide-<stage>-...`), tagged
 | Resource | Name(s) / notes |
 | --- | --- |
 | S3 raw bucket | `reelguide-<stage>-raw-<account>` — private, SSE-S3, CORS for presigned browser PUTs |
-| S3 assets bucket | `reelguide-<stage>-assets-<account>` — private, SSE-S3; readable only through CloudFront OAC |
-| DynamoDB table | `reelguide-<stage>-guides` — PK `id`; GSIs `ownerId-createdAt-index`, `isPublic-createdAt-index` |
+| S3 assets bucket | `reelguide-<stage>-assets-<account>` — private, SSE-S3; normally readable through CloudFront OAC, with API-signed presigned GET fallback when CloudFront is unavailable |
+| DynamoDB table | `reelguide-<stage>-guides` — PK `id`; GSIs `ownerId-createdAt-index`, `isPublic-createdAt-index` (`isPublic` stored as `"true"`/`"false"` string keys; API still exposes boolean) |
 | Cognito | user pool `reelguide-<stage>-users`, SPA client `reelguide-<stage>-spa` (no secret; SRP + password + refresh flows) |
-| CloudFront | distribution + origin access control `reelguide-<stage>-assets-oac`; serves assets bucket via HTTPS |
+| CloudFront | distribution + origin access control `reelguide-<stage>-assets-oac`; serves assets bucket via HTTPS. If AWS blocks CloudFront until the account is verified, `apply` continues with presigned S3 asset URLs and retries CloudFront on later applies |
 | ECR | `reelguide-<stage>-extract` — stores FFmpeg Lambda container images |
 | Step Functions | `reelguide-<stage>-pipeline` — two-phase pipeline + `MarkFailed` catch path |
 | Lambda (zip) | `reelguide-<stage>-api`, `-transcribe`, `-plan-moments`, `-generate`, `-finalize`, `-fail` |
@@ -72,10 +72,14 @@ the guide failed; retry restarts a fresh execution from `transcribing`.
 - AWS credentials with permissions to manage IAM, S3, DynamoDB, Cognito, ECR,
   CloudFront, Lambda, Step Functions, API Gateway, CloudWatch Logs, and STS.
   Use `--profile` or standard AWS env/profile configuration.
-- A region where your chosen Bedrock models are enabled (default region
-  `us-east-1`, default model `amazon.nova-lite-v1:0`). Transcribe defaults to
-  the deterministic `fixture` provider because Transcribe access may require a
-  separate subscription; set `TRANSCRIBE_PROVIDER=aws` only when confirmed.
+- A region where your chosen Bedrock Mantle models are available (default
+  region `us-east-1`; defaults `qwen.qwen3-coder-next` for planning and
+  `qwen.qwen3-vl-235b-a22b-instruct` for vision). The backend calls the
+  `bedrock-mantle` OpenAI-compatible endpoint using SigV4 and the pipeline
+  role's `bedrock-mantle:CreateInference` permission (no API keys stored).
+  Transcribe defaults to `aws`; set `TRANSCRIBE_PROVIDER=fixture` only if you
+  want to avoid Transcribe usage or your account lacks Transcribe access
+  (runtime failures also fall back to the deterministic fixture transcript).
 
 ## Usage
 
@@ -133,10 +137,10 @@ minutes.
 | `AWS_REGION` / `AWS_DEFAULT_REGION` | `us-east-1` | Default region |
 | `AWS_ACCOUNT_ID` | STS caller identity | Account id override |
 | `FRONTEND_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated SPA origins for API Gateway/S3 CORS |
-| `BEDROCK_PLAN_MODEL_ID` | `amazon.nova-lite-v1:0` | Bedrock text model for planning pass |
-| `BEDROCK_VISION_MODEL_ID` | `amazon.nova-lite-v1:0` | Bedrock multimodal model for generation pass |
+| `BEDROCK_PLAN_MODEL_ID` | `qwen.qwen3-coder-next` | Bedrock Mantle model for planning pass |
+| `BEDROCK_VISION_MODEL_ID` | `qwen.qwen3-vl-235b-a22b-instruct` | Bedrock Mantle multimodal model for generation pass |
 | `BEDROCK_MAX_TOKENS` | `2500` | Max output tokens per Bedrock call |
-| `TRANSCRIBE_PROVIDER` | `fixture` | `fixture` (deterministic, offline) or `aws` (requires Transcribe access) |
+| `TRANSCRIBE_PROVIDER` | `aws` | `aws` (real Amazon Transcribe, runtime fixture fallback on job failure) or `fixture` (deterministic, offline/no charges) |
 | `TRANSCRIBE_POLL_INTERVAL_MS` | `3000` | Transcribe polling interval |
 | `TRANSCRIBE_MAX_POLLS` | `100` | Transcribe poll cap |
 | `PLAN_MAX_MOMENTS` | `8` | Max moments selected by the planning pass |
@@ -171,6 +175,7 @@ frontend env snippet are printed:
 
 ```text
 NEXT_PUBLIC_API_BASE_URL="https://<api-id>.execute-api.<region>.amazonaws.com"
+NEXT_PUBLIC_ASSETS_BASE_URL="https://<cloudfront-domain> (or the S3 REST URL in fallback mode)"
 NEXT_PUBLIC_COGNITO_USER_POOL_ID="<region>_XXXXXXXXX"
 NEXT_PUBLIC_COGNITO_CLIENT_ID="<spa-client-id>"
 NEXT_PUBLIC_COGNITO_REGION="<region>"
@@ -206,15 +211,24 @@ It never creates or deletes guides and performs no S3 uploads.
   typed stage confirmation (`--confirm-stage` for non-interactive use).
 - **Dev caps:** on-demand DynamoDB, 14-day log retention, `PriceClass_100`
   CloudFront, capped frames/moments/tokens, private buckets.
-- **Transcribe:** default `TRANSCRIBE_PROVIDER=fixture` avoids Transcribe
-  charges and works even when the account lacks Transcribe subscription access
-  (observed in the dev account as `SubscriptionRequiredException` on
-  `ListVocabularies`). Switch to `aws` after confirming access in the region.
-- **Bedrock:** invokes models per guide (planning + generation); keep model IDs
-  within enabled models in the target region and watch usage.
-- **CloudFront private assets:** the development setup uses public CloudFront
-  URLs with OAC-protected S3 origin (no direct S3 access, no signed URLs yet).
-  For private guides in production, add CloudFront signed URLs/cookies.
+- **Transcribe:** default `TRANSCRIBE_PROVIDER=aws` invokes Amazon Transcribe
+  per guide; set `TRANSCRIBE_PROVIDER=fixture` to avoid Transcribe charges or
+  when the account lacks access (runtime job failures still fall back to the
+  deterministic fixture transcript).
+- **Bedrock:** invokes Bedrock Mantle (`https://bedrock-mantle.<region>.api.aws/v1/chat/completions`)
+  from the pipeline Lambda role using SigV4 and `bedrock-mantle:CreateInference`
+  in `bedrock-mantle:<region>:<account>:project/*`; no API keys are stored in
+  the stack. Override `BEDROCK_PLAN_MODEL_ID` / `BEDROCK_VISION_MODEL_ID` if
+  needed and watch usage. If `bedrock-runtime` is account-restricted,
+  `ValidationException: Operation not allowed` only affects the classic
+  endpoint; Mantle remains available for the configured models. Runtime errors
+  fall back to the deterministic planner/generator.
+- **CloudFront/private assets:** when CloudFront is available, the setup uses
+  public CloudFront URLs with an OAC-protected private S3 origin. If the AWS
+  account is not yet verified for CloudFront, `apply` falls back to API-signed
+  short-lived presigned S3 GET URLs (bucket remains private) and retries
+  CloudFront on later applies. For private guides in production, add CloudFront
+  signed URLs/cookies.
 - **State file:** `infra/.state.<stage>.json` and `infra/.build/` are
   gitignored. State contains account resource IDs (not secrets); do not commit
   it.

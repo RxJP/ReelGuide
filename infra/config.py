@@ -112,10 +112,10 @@ class DeployConfig:
 
     # Runtime settings
     frontend_origins: tuple[str, ...] = ("http://localhost:3000",)
-    bedrock_plan_model_id: str = "amazon.nova-lite-v1:0"
-    bedrock_vision_model_id: str = "amazon.nova-lite-v1:0"
+    bedrock_plan_model_id: str = "qwen.qwen3-coder-next"
+    bedrock_vision_model_id: str = "qwen.qwen3-vl-235b-a22b-instruct"
     bedrock_max_tokens: int = 2500
-    transcribe_provider: str = "fixture"
+    transcribe_provider: str = "aws"
     transcribe_poll_interval_ms: int = 3000
     transcribe_max_polls: int = 100
     plan_max_moments: int = 8
@@ -232,6 +232,13 @@ class DeployConfig:
         return f"arn:aws:s3:::{self.assets_bucket}"
 
     @property
+    def s3_assets_base_url(self) -> str:
+        """Direct S3 REST base URL used when CloudFront is unavailable."""
+        return (
+            f"https://{self.assets_bucket}.s3.{self.region}.amazonaws.com"
+        )
+
+    @property
     def log_group_arn(self) -> str:
         """State machine logging destination ARN (Step Functions requires :*)."""
         return (
@@ -297,7 +304,7 @@ def build_config(
         raise ValueError(f"Invalid AWS account id: {resolved_account!r}")
 
     transcribe_provider = str(
-        env.get("TRANSCRIBE_PROVIDER", "") or "fixture"
+        env.get("TRANSCRIBE_PROVIDER", "") or "aws"
     ).strip().lower()
     if transcribe_provider not in ("fixture", "aws"):
         raise ValueError("TRANSCRIBE_PROVIDER must be 'fixture' or 'aws'")
@@ -320,10 +327,11 @@ def build_config(
         else Path(__file__).resolve().parent.parent,
         frontend_origins=frontend_origins,
         bedrock_plan_model_id=str(
-            env.get("BEDROCK_PLAN_MODEL_ID", "") or "amazon.nova-lite-v1:0"
+            env.get("BEDROCK_PLAN_MODEL_ID", "") or "qwen.qwen3-coder-next"
         ).strip(),
         bedrock_vision_model_id=str(
-            env.get("BEDROCK_VISION_MODEL_ID", "") or "amazon.nova-lite-v1:0"
+            env.get("BEDROCK_VISION_MODEL_ID", "")
+            or "qwen.qwen3-vl-235b-a22b-instruct"
         ).strip(),
         bedrock_max_tokens=_env_int(env, "BEDROCK_MAX_TOKENS", 2500),
         transcribe_provider=transcribe_provider,

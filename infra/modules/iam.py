@@ -95,7 +95,7 @@ def api_policy_document(config: DeployConfig) -> dict[str, Any]:
             },
             {
                 "Effect": "Allow",
-                "Action": ["s3:DeleteObject"],
+                "Action": ["s3:GetObject", "s3:DeleteObject"],
                 "Resource": f"{config.assets_bucket_arn}/*",
             },
             {
@@ -153,17 +153,11 @@ def pipeline_policy_document(config: DeployConfig) -> dict[str, Any]:
             },
             {
                 "Effect": "Allow",
-                "Action": [
-                    "bedrock:InvokeModel",
-                    "bedrock:InvokeModelWithResponseStream",
-                ],
-                "Resource": [
-                    f"arn:aws:bedrock:*::foundation-model/*",
-                    (
-                        f"arn:aws:bedrock:*:{config.account_id}"
-                        ":inference-profile/*"
-                    ),
-                ],
+                "Action": "bedrock-mantle:CreateInference",
+                "Resource": (
+                    f"arn:aws:bedrock-mantle:{config.region}:"
+                    f"{config.account_id}:project/*"
+                ),
             },
             {
                 "Effect": "Allow",
@@ -195,16 +189,18 @@ def sfn_policy_document(config: DeployConfig) -> dict[str, Any]:
                 "Effect": "Allow",
                 "Action": [
                     "logs:CreateLogDelivery",
-                    "logs:GetResourcePolicy",
+                    "logs:CreateLogStream",
+                    "logs:GetLogDelivery",
+                    "logs:UpdateLogDelivery",
+                    "logs:DeleteLogDelivery",
+                    "logs:ListLogDeliveries",
+                    "logs:PutLogEvents",
                     "logs:PutResourcePolicy",
-                    "logs:UpdateResourcePolicy",
-                    "logs:DeleteResourcePolicy",
                     "logs:DescribeResourcePolicies",
                     "logs:DescribeLogGroups",
                 ],
                 "Resource": "*",
             },
-            _logs_statement([config.log_group_arn]),
         ],
     }
 
