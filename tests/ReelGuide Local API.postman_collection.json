@@ -1,0 +1,196 @@
+{
+  "info": {
+    "_postman_id": "c43d5b7a-05f4-4a9f-94c0-87d55fcab015",
+    "name": "ReelGuide Local API",
+    "description": "End-to-end Postman checks for the currently implemented local backend: health, bearer auth, upload presign/local PUT, guide processing, ownership, visibility, explore, and delete. Run with Postman's desktop app and the collection runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "token", "value": "dev-user" },
+    { "key": "otherToken", "value": "postman-other-user" },
+    { "key": "guideTitle", "value": "Postman Cookbook Walkthrough" },
+    { "key": "template", "value": "cookbook" },
+    { "key": "language", "value": "en-US" },
+    { "key": "fileName", "value": "postman-video.mp4" },
+    { "key": "contentType", "value": "video/mp4" },
+    { "key": "fileSizeBytes", "value": "1024" },
+    { "key": "guideId", "value": "" },
+    { "key": "s3Key", "value": "" },
+    { "key": "uploadUrl", "value": "" },
+    { "key": "isPublic", "value": "true" },
+    { "key": "status", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 · Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health",
+        "auth": { "type": "noauth" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Health returns 200', () => pm.response.to.have.status(200));",
+        "pm.test('Service is ReelGuide backend', () => pm.expect(pm.response.json().service).to.eql('reelguide-backend'));"
+      ] } }]
+    },
+    {
+      "name": "02 · Presign rejects missing auth",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"fileName\": \"{{fileName}}\",\n  \"contentType\": \"{{contentType}}\",\n  \"fileSizeBytes\": {{fileSizeBytes}}\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/uploads/presign",
+        "auth": { "type": "noauth" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Missing bearer token returns 401', () => pm.response.to.have.status(401));",
+        "pm.test('Error envelope has UNAUTHORIZED code', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHORIZED'));"
+      ] } }]
+    },
+    {
+      "name": "03 · Presign rejects unsupported video type",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"fileName\": \"bad-file.exe\",\n  \"contentType\": \"application/octet-stream\",\n  \"fileSizeBytes\": 100\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/uploads/presign"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Unsupported type returns 400', () => pm.response.to.have.status(400));",
+        "pm.test('Validation error envelope is returned', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+      ] } }]
+    },
+    {
+      "name": "04 · Presign upload",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"fileName\": \"{{fileName}}\",\n  \"contentType\": \"{{contentType}}\",\n  \"fileSizeBytes\": {{fileSizeBytes}}\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/uploads/presign"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Presign returns 200', () => pm.response.to.have.status(200));",
+        "const data = pm.response.json();",
+        "pm.test('Presign response has upload URL, key, and guide ID', () => { pm.expect(data.uploadUrl).to.be.a('string'); pm.expect(data.s3Key).to.be.a('string'); pm.expect(data.guideId).to.be.a('string'); });",
+        "pm.environment.set('uploadUrl', data.uploadUrl);",
+        "pm.environment.set('s3Key', data.s3Key);",
+        "pm.environment.set('guideId', data.guideId);"
+      ] } }]
+    },
+    {
+      "name": "05 · Upload video file (select a file in Postman)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "{{contentType}}" }],
+        "body": { "mode": "file", "file": { "src": "" } },
+        "url": "{{uploadUrl}}",
+        "auth": { "type": "noauth" },
+        "description": "In Postman's desktop app, open Body > binary and select the video file. Use an MP4 (or update contentType to video/quicktime or video/webm and use a matching file)."
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Local signed upload returns 200', () => pm.response.to.have.status(200));",
+        "const data = pm.response.json();",
+        "pm.test('Upload response confirms the captured S3 key', () => pm.expect(data.s3Key).to.eql(pm.environment.get('s3Key')));",
+        "pm.test('At least one byte was uploaded', () => pm.expect(data.bytes).to.be.above(0));"
+      ] } }]
+    },
+    {
+      "name": "06 · Create guide and start processing",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"guideId\": \"{{guideId}}\",\n  \"s3Key\": \"{{s3Key}}\",\n  \"title\": \"{{guideTitle}}\",\n  \"template\": \"{{template}}\",\n  \"language\": \"{{language}}\",\n  \"notes\": \"Created by the ReelGuide Postman collection\",\n  \"isPublic\": true\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/guides"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Guide creation returns 202 Accepted', () => pm.response.to.have.status(202));",
+        "const guide = pm.response.json();",
+        "pm.test('Initial guide belongs to configured local user', () => { pm.expect(guide.id).to.eql(pm.environment.get('guideId')); pm.expect(guide.ownerId).to.eql(pm.environment.get('token')); });",
+        "pm.test('Guide starts in uploaded state', () => pm.expect(guide.status).to.eql('uploaded'));"
+      ] } }]
+    },
+    {
+      "name": "07 · Poll guide until completed",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/guides/{{guideId}}",
+        "description": "The test script repeats this request while processing. Set Collection Runner delay to 1000–2000 ms. It continues to the next request when completed and stops the collection on failure."
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Guide status request returns 200', () => pm.response.to.have.status(200));",
+        "const guide = pm.response.json();",
+        "pm.environment.set('status', guide.status);",
+        "pm.test('Guide status is a known pipeline status', () => pm.expect(['uploaded','transcribing','planning','extracting_frames','generating','completed','failed']).to.include(guide.status));",
+        "if (guide.status === 'completed') {",
+        "  pm.test('Completed guide has video and template content', () => { pm.expect(guide.videoUrl).to.be.a('string'); if (pm.environment.get('template') === 'cookbook') pm.expect(guide.cookbook).to.be.an('object'); else pm.expect(guide.leetcode).to.be.an('object'); });",
+        "  pm.execution.setNextRequest('08 · My guides contains this guide');",
+        "} else if (guide.status === 'failed') {",
+        "  pm.test('Pipeline did not fail', () => pm.expect.fail(guide.errorMessage || 'Guide processing failed'));",
+        "  pm.execution.setNextRequest(null);",
+        "} else {",
+        "  pm.execution.setNextRequest('07 · Poll guide until completed');",
+        "}"
+      ] } }]
+    },
+    {
+      "name": "08 · My guides contains this guide",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/guides?status=all" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('My guides returns 200', () => pm.response.to.have.status(200));",
+        "const ids = pm.response.json().items.map((item) => item.id);",
+        "pm.test('My guides includes the created guide', () => pm.expect(ids).to.include(pm.environment.get('guideId')));"
+      ] } }]
+    },
+    {
+      "name": "09 · Make guide private",
+      "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"isPublic\":false}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/guides/{{guideId}}/visibility" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Owner can make guide private', () => pm.response.to.have.status(200));",
+        "pm.test('Visibility response is private', () => pm.expect(pm.response.json().isPublic).to.eql(false));"
+      ] } }]
+    },
+    {
+      "name": "10 · Private guide rejects another user",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{otherToken}}" }], "url": "{{baseUrl}}/api/guides/{{guideId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Another local user is forbidden from private guide', () => pm.response.to.have.status(403));",
+        "pm.test('Error envelope has FORBIDDEN code', () => pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN'));"
+      ] } }]
+    },
+    {
+      "name": "11 · Make guide public",
+      "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"isPublic\":true}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/guides/{{guideId}}/visibility" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Owner can make guide public', () => pm.response.to.have.status(200));",
+        "pm.test('Visibility response is public', () => pm.expect(pm.response.json().isPublic).to.eql(true));"
+      ] } }]
+    },
+    {
+      "name": "12 · Explore includes the public guide",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/guides/explore?category=all", "auth": { "type": "noauth" } },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Explore returns 200', () => pm.response.to.have.status(200));",
+        "const ids = pm.response.json().items.map((item) => item.id);",
+        "pm.test('Explore includes the now-public completed guide', () => pm.expect(ids).to.include(pm.environment.get('guideId')));"
+      ] } }]
+    },
+    {
+      "name": "13 · Delete created guide",
+      "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/guides/{{guideId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Owner can delete their guide', () => pm.response.to.have.status(204));"
+      ] } }]
+    },
+    {
+      "name": "14 · Deleted guide is not found",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/guides/{{guideId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Deleted guide returns 404', () => pm.response.to.have.status(404));",
+        "pm.test('Error envelope has GUIDE_NOT_FOUND code', () => pm.expect(pm.response.json().error.code).to.eql('GUIDE_NOT_FOUND'));"
+      ] } }]
+    }
+  ]
+}
