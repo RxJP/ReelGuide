@@ -184,6 +184,12 @@ export function SignInClient() {
         <h1 className="mt-2 font-headline font-bold text-2xl text-light-on-surface">
           {needsNewPassword ? 'Set a new password' : 'Sign in'}
         </h1>
+        {!needsNewPassword ? (
+          <p className="mt-2 text-sm text-light-on-surface-variant">
+            New to ReelGuide?{' '}
+            <Link href="/signup" className="font-semibold text-light-accent-burgundy underline underline-offset-4">Create an account</Link>
+          </p>
+        ) : null}
         <p className="mt-1 text-sm text-light-on-surface-variant leading-relaxed">
           {needsNewPassword
             ? 'Your Cognito account requires a password change before you can continue.'

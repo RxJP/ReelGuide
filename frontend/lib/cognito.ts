@@ -172,6 +172,50 @@ export async function signInCognito(
   );
 }
 
+export async function signUpCognito(input: {
+  email: string;
+  password: string;
+  fullName: string;
+}): Promise<import('amazon-cognito-identity-js').SignUpOutput> {
+  const auth = await getCognitoAuth();
+  return auth.signUp({
+    username: input.email.trim().toLowerCase(),
+    password: input.password,
+    options: {
+      userAttributes: {
+        email: input.email.trim().toLowerCase(),
+        name: input.fullName.trim(),
+      },
+      autoSignIn: true,
+    },
+  });
+}
+
+export async function confirmSignUpCognito(
+  email: string,
+  confirmationCode: string
+): Promise<import('amazon-cognito-identity-js').ConfirmSignUpOutput> {
+  const auth = await getCognitoAuth();
+  return auth.confirmSignUp({
+    username: email.trim().toLowerCase(),
+    confirmationCode: confirmationCode.trim(),
+  });
+}
+
+export async function resendSignUpCodeCognito(
+  email: string
+): Promise<import('amazon-cognito-identity-js').ResendSignUpCodeOutput> {
+  const auth = await getCognitoAuth();
+  return auth.resendSignUpCode({ username: email.trim().toLowerCase() });
+}
+
+export async function autoSignInCognito(): Promise<
+  import('amazon-cognito-identity-js').SignInOutput
+> {
+  const auth = await getCognitoAuth();
+  return auth.autoSignIn();
+}
+
 export async function completeNewPasswordCognito(
   newPassword: string
 ): Promise<CognitoSessionResult> {
@@ -243,6 +287,14 @@ export function getCognitoErrorMessage(error: unknown): string {
       return 'Your account requires a password reset before signing in.';
     case 'InvalidPasswordException':
       return 'That password does not meet the account password requirements.';
+    case 'UsernameExistsException':
+      return 'An account already exists for this email. Try signing in instead.';
+    case 'CodeMismatchException':
+      return 'That confirmation code is incorrect. Check the email and try again.';
+    case 'ExpiredCodeException':
+      return 'That confirmation code has expired. Request a new code and try again.';
+    case 'InvalidParameterException':
+      return fallback;
     case 'TooManyRequestsException':
     case 'LimitExceededException':
       return 'Too many attempts. Please wait a moment and try again.';

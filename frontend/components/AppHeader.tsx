@@ -15,6 +15,7 @@ export function AppHeader() {
   const isMyGuides = pathname.startsWith('/my-guides');
   const isUpload = pathname.startsWith('/upload');
   const isSignIn = pathname.startsWith('/signin');
+  const isSignUp = pathname.startsWith('/signup');
   const user = auth.user;
 
   const handleSignOut = async () => {
@@ -94,14 +95,23 @@ export function AppHeader() {
         </div>
       </details>
     ) : (
-      <Link
-        href={isSignIn ? '/signin' : `/signin?next=${encodeURIComponent(pathname || '/')}`}
-        aria-current={isSignIn ? 'page' : undefined}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary transition-colors duration-150 whitespace-nowrap shrink-0 font-label text-xs font-semibold text-light-on-surface"
-      >
-        <UserRound className="w-4 h-4" aria-hidden="true" />
-        Sign in
-      </Link>
+      <div className="flex items-center gap-2 shrink-0">
+        <Link
+          href={isSignIn ? '/signin' : `/signin?next=${encodeURIComponent(pathname || '/')}`}
+          aria-current={isSignIn ? 'page' : undefined}
+          className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary transition-colors duration-150 whitespace-nowrap font-label text-xs font-semibold text-light-on-surface"
+        >
+          <UserRound className="w-4 h-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Sign in</span>
+        </Link>
+        <Link
+          href="/signup"
+          aria-current={isSignUp ? 'page' : undefined}
+          className="inline-flex items-center px-3 py-1.5 rounded-sm bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-accent-burgundy transition-colors duration-150 whitespace-nowrap font-label text-xs font-semibold"
+        >
+          Sign up
+        </Link>
+      </div>
     );
 
   return (
@@ -160,7 +170,7 @@ export function AppHeader() {
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter transition-colors duration-150 whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
-            <span className="font-label text-sm font-semibold">Upload Video</span>
+            <span className="hidden sm:inline font-label text-sm font-semibold">Upload Video</span>
           </Link>
           {accountChip}
         </div>

@@ -3,10 +3,15 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import {
   completeNewPasswordCognito,
+  autoSignInCognito,
+  confirmSignUpCognito,
   getCognitoConfig,
+  getCognitoErrorCode,
   getCognitoErrorMessage,
   getCognitoSession,
+  resendSignUpCodeCognito,
   signInCognito,
+  signUpCognito,
   signOutCognito,
   subscribeCognitoAuthEvents,
   type CognitoChallenge,
@@ -320,6 +325,60 @@ export interface SignInResult {
   challenge: CognitoChallenge | null;
 }
 
+export interface SignUpResult {
+  requiresConfirmation: boolean;
+}
+
+/** Creates a Cognito user and reports whether an email confirmation is needed. */
+export async function signUp(
+  fullName: string,
+  email: string,
+  password: string
+): Promise<SignUpResult> {
+  const result = await signUpCognito({ fullName, email, password });
+  if (result.nextStep.signUpStep === 'CONFIRM_SIGN_UP') {
+    return { requiresConfirmation: true };
+  }
+  if (result.isSignUpComplete) {
+    const signedIn = await signInCognito(email, password);
+    if (signedIn.session) applyCognitoSession(signedIn.session);
+    else {
+      throw new Error('Account created. Please sign in to continue.');
+    }
+  }
+  return { requiresConfirmation: false };
+}
+
+/** Confirms the email code and establishes a Cognito session. */
+export async function confirmSignUp(
+  email: string,
+  confirmationCode: string,
+  password: string
+): Promise<void> {
+  const result = await confirmSignUpCognito(email, confirmationCode);
+  if (result.nextStep.signUpStep === 'COMPLETE_AUTO_SIGN_IN') {
+    const autoSignIn = await autoSignInCognito();
+    if (autoSignIn.isSignedIn) {
+      const session = await getCognitoSession();
+      if (session) {
+        applyCognitoSession(session);
+        return;
+      }
+    }
+  }
+
+  const signedIn = await signInCognito(email, password);
+  if (signedIn.session) {
+    applyCognitoSession(signedIn.session);
+    return;
+  }
+  throw new Error('Your email is confirmed. Please sign in to continue.');
+}
+
+export async function resendSignUpCode(email: string): Promise<void> {
+  await resendSignUpCodeCognito(email);
+}
+
 export async function signIn(
   username: string,
   password: string
@@ -348,3 +407,4 @@ export async function signOut(): Promise<void> {
 }
 
 export { getCognitoErrorMessage as getAuthErrorMessage };
+export { getCognitoErrorCode as getAuthErrorCode };
