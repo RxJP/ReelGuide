@@ -81,9 +81,33 @@ def _ensure_user_pool(
 ) -> dict[str, Any]:
     existing = find_user_pool(client, config.user_pool_name)
     if existing:
-        emit(log, f"Cognito user pool exists: {config.user_pool_name}")
         pool_id = str(existing["Id"])
-        return client.describe_user_pool(UserPoolId=pool_id)["UserPool"]
+        pool = client.describe_user_pool(UserPoolId=pool_id)["UserPool"]
+        admin_config = dict(pool.get("AdminCreateUserConfig") or {})
+        if admin_config.get("AllowAdminCreateUserOnly", True):
+            # Preserve the existing pool's supported settings while enabling
+            # Cognito's public sign-up API for the ReelGuide SPA.
+            update_settings = {
+                "UserPoolId": pool_id,
+                "Policies": pool.get("Policies"),
+                "AutoVerifiedAttributes": pool.get("AutoVerifiedAttributes", []),
+                "UsernameAttributes": pool.get("UsernameAttributes", []),
+                "MfaConfiguration": pool.get("MfaConfiguration", "OFF"),
+                "AccountRecoverySetting": pool.get("AccountRecoverySetting"),
+                "AdminCreateUserConfig": {
+                    **admin_config,
+                    "AllowAdminCreateUserOnly": False,
+                },
+                "UserPoolTags": config.tag_dict(),
+            }
+            client.update_user_pool(
+                **{key: value for key, value in update_settings.items() if value is not None}
+            )
+            pool = client.describe_user_pool(UserPoolId=pool_id)["UserPool"]
+            emit(log, f"Enabled public sign-up for Cognito pool: {config.user_pool_name}")
+        else:
+            emit(log, f"Cognito user pool exists: {config.user_pool_name}")
+        return pool
     emit(log, f"Creating Cognito user pool: {config.user_pool_name}")
     created = client.create_user_pool(
         PoolName=config.user_pool_name,
@@ -97,7 +121,7 @@ def _ensure_user_pool(
             ]
         },
         AdminCreateUserConfig={
-            "AllowAdminCreateUserOnly": True,
+            "AllowAdminCreateUserOnly": False,
         },
         UserPoolTags=config.tag_dict(),
     )
