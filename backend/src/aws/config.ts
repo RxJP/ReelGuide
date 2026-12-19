@@ -114,10 +114,11 @@ export function loadAwsConfig(
       (trimmed(env.STATE_MACHINE_ARN) || undefined),
     bedrockPlanModelId:
       overrides.bedrockPlanModelId ??
-      (trimmed(env.BEDROCK_PLAN_MODEL_ID) || 'amazon.nova-lite-v1:0'),
+      (trimmed(env.BEDROCK_PLAN_MODEL_ID) || 'qwen.qwen3-coder-next'),
     bedrockVisionModelId:
       overrides.bedrockVisionModelId ??
-      (trimmed(env.BEDROCK_VISION_MODEL_ID) || 'amazon.nova-lite-v1:0'),
+      (trimmed(env.BEDROCK_VISION_MODEL_ID) ||
+        'qwen.qwen3-vl-235b-a22b-instruct'),
     bedrockMaxTokens:
       overrides.bedrockMaxTokens ??
       parsePositiveInt(env.BEDROCK_MAX_TOKENS, 2500),

@@ -15,9 +15,12 @@ import {
   unauthorized,
 } from '../errors.js';
 import {
+  presentGuideForApi,
+  type AssetUrlResolver,
+} from '../guide-presenter.js';
+import {
   LANGUAGE_LABELS,
   STATUS_LABELS,
-  toApiGuide,
   type GuideTemplate,
   type StoredGuideRecord,
 } from '../types.js';
@@ -39,6 +42,11 @@ function sortNewestFirst(guides: StoredGuideRecord[]): StoredGuideRecord[] {
   return [...guides].sort((a, b) =>
     (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
   );
+}
+
+function assetResolverFor(deps: AppDeps): AssetUrlResolver | undefined {
+  const resolve = deps.storage.resolveAssetUrl;
+  return resolve ? (url) => resolve.call(deps.storage, url) : undefined;
 }
 
 function requireOwnedGuide(
@@ -95,14 +103,18 @@ export function registerGuideRoutes(app: Hono, deps: AppDeps): void {
       category: c.req.query('category') || 'all',
     });
     const guides = await deps.store.list();
-    const items = sortNewestFirst(guides)
-      .filter(
-        (guide) =>
-          guide.isPublic &&
-          guide.status === 'completed' &&
-          (query.category === 'all' || guide.category === query.category)
-      )
-      .map(toApiGuide);
+    const resolver = assetResolverFor(deps);
+    const cache = new Map<string, Promise<string>>();
+    const items = await Promise.all(
+      sortNewestFirst(guides)
+        .filter(
+          (guide) =>
+            guide.isPublic &&
+            guide.status === 'completed' &&
+            (query.category === 'all' || guide.category === query.category)
+        )
+        .map((guide) => presentGuideForApi(guide, resolver, cache))
+    );
     return c.json({ items });
   });
 
@@ -113,17 +125,21 @@ export function registerGuideRoutes(app: Hono, deps: AppDeps): void {
       status: c.req.query('status') || 'all',
     });
     const guides = await deps.store.list();
-    const items = sortNewestFirst(guides)
-      .filter((guide) => guide.ownerId === userId)
-      .filter((guide) => {
-        if (query.status === 'all') return true;
-        if (query.status === 'completed') return guide.status === 'completed';
-        if (query.status === 'failed') return guide.status === 'failed';
-        return (
-          guide.status !== 'completed' && guide.status !== 'failed'
-        );
-      })
-      .map(toApiGuide);
+    const resolver = assetResolverFor(deps);
+    const cache = new Map<string, Promise<string>>();
+    const items = await Promise.all(
+      sortNewestFirst(guides)
+        .filter((guide) => guide.ownerId === userId)
+        .filter((guide) => {
+          if (query.status === 'all') return true;
+          if (query.status === 'completed') return guide.status === 'completed';
+          if (query.status === 'failed') return guide.status === 'failed';
+          return (
+            guide.status !== 'completed' && guide.status !== 'failed'
+          );
+        })
+        .map((guide) => presentGuideForApi(guide, resolver, cache))
+    );
     return c.json({ items });
   });
 
@@ -207,7 +223,10 @@ export function registerGuideRoutes(app: Hono, deps: AppDeps): void {
     await deps.store.create(record);
     await startPipelineOrFail(deps, record.id, baseUrl, 'uploaded');
 
-    return c.json(toApiGuide(record), 202);
+    return c.json(
+      await presentGuideForApi(record, assetResolverFor(deps)),
+      202
+    );
   });
 
   // Get single guide (public if isPublic, otherwise owner only).
@@ -226,7 +245,7 @@ export function registerGuideRoutes(app: Hono, deps: AppDeps): void {
         throw forbidden('You do not have access to this private guide');
       }
     }
-    return c.json(toApiGuide(guide));
+    return c.json(await presentGuideForApi(guide, assetResolverFor(deps)));
   });
 
   // Toggle visibility.

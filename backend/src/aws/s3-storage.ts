@@ -33,9 +33,11 @@ export interface S3StorageOptions {
   uploadUrlTtlSeconds: number;
   /** Max object size to download for ffprobe during guide creation. */
   maxProbeBytes?: number;
+  /** Lifetime of presigned S3 asset GET URLs when CloudFront is unavailable. */
+  assetUrlTtlSeconds?: number;
   client?: S3Client;
   /** Test seam for presigned URL generation. */
-  signUrl?: (command: PutObjectCommand) => Promise<string>;
+  signUrl?: (command: PutObjectCommand | GetObjectCommand) => Promise<string>;
 }
 
 function sanitizeUserSegment(userId: string): string {
@@ -98,7 +100,9 @@ export class S3Storage implements GuideStorage {
   private readonly client: S3Client;
   private readonly options: S3StorageOptions;
   private readonly assetsBaseUrl: string;
-  private readonly signUrl: (command: PutObjectCommand) => Promise<string>;
+  private readonly signUrl: (
+    command: PutObjectCommand | GetObjectCommand
+  ) => Promise<string>;
   private ffprobeAvailable: boolean | null = null;
 
   constructor(options: S3StorageOptions) {
@@ -107,10 +111,13 @@ export class S3Storage implements GuideStorage {
     this.assetsBaseUrl = options.assetsBaseUrl.replace(/\/+$/, '');
     this.signUrl =
       options.signUrl ??
-      ((command) =>
-        getSignedUrl(this.client, command, {
-          expiresIn: options.uploadUrlTtlSeconds,
-        }));
+      ((command) => {
+        const expiresIn =
+          command instanceof GetObjectCommand
+            ? options.assetUrlTtlSeconds ?? 3600
+            : options.uploadUrlTtlSeconds;
+        return getSignedUrl(this.client, command, { expiresIn });
+      });
   }
 
   buildS3Key(userId: string, guideId: string, fileName: string): string {
@@ -253,6 +260,67 @@ export class S3Storage implements GuideStorage {
         ? listed.NextContinuationToken
         : undefined;
     } while (continuationToken);
+  }
+
+  private assetKeyFromUrl(rawUrl: string): string | undefined {
+    let parsed: URL;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      return undefined;
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return undefined;
+    }
+    const host = parsed.hostname.toLowerCase();
+    const bucket = this.options.assetsBucket.toLowerCase();
+    const region = this.options.region.toLowerCase();
+    const virtualHosts = new Set([
+      `${bucket}.s3.${region}.amazonaws.com`,
+      `${bucket}.s3.${region}.amazonaws.com.cn`,
+      `${bucket}.s3.amazonaws.com`,
+      `${bucket}.s3-${region}.amazonaws.com`,
+    ]);
+    const pathStyleHosts = new Set([
+      `s3.${region}.amazonaws.com`,
+      `s3.${region}.amazonaws.com.cn`,
+      `s3.amazonaws.com`,
+      `s3-${region}.amazonaws.com`,
+    ]);
+    let rawKeyPath = '';
+    if (virtualHosts.has(host)) {
+      rawKeyPath = parsed.pathname.replace(/^\/+/, '');
+    } else if (pathStyleHosts.has(host)) {
+      const segments = parsed.pathname.split('/').filter(Boolean);
+      if (!segments.length || segments[0] !== this.options.assetsBucket) {
+        return undefined;
+      }
+      rawKeyPath = segments.slice(1).join('/');
+    } else {
+      return undefined;
+    }
+    if (!rawKeyPath) return undefined;
+    try {
+      return rawKeyPath
+        .split('/')
+        .map((segment) => decodeURIComponent(segment))
+        .join('/');
+    } catch {
+      return rawKeyPath;
+    }
+  }
+
+  /**
+   * When CloudFront is unavailable, pipeline records store direct S3 asset
+   * URLs. Sign a short-lived GET URL for the stored assets-bucket key; leave
+   * CloudFront/local URLs untouched.
+   */
+  async resolveAssetUrl(url: string): Promise<string> {
+    const key = this.assetKeyFromUrl(url);
+    if (!key || key.includes('\0')) return url;
+    return await this.signUrl(
+      new GetObjectCommand({ Bucket: this.options.assetsBucket, Key: key })
+    );
   }
 
   frameUrl(_baseUrl: string, guideId: string, fileName: string): string {

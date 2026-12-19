@@ -62,4 +62,6 @@ export interface GuideStorage {
   getFrameBytes?(guideId: string, fileName: string): Promise<Uint8Array>;
   getRawBytes?(s3Key: string): Promise<Uint8Array>;
   getPlaceholderBytes?(file: string): Promise<Uint8Array>;
+  /** Resolves a stored asset URL to a browser-accessible URL (AWS fallback). */
+  resolveAssetUrl?(url: string): Promise<string>;
 }

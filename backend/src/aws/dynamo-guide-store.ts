@@ -42,11 +42,26 @@ export function stripUndefined<T>(value: T): T {
   return value;
 }
 
+function encodeIndexBoolean(value: boolean): string {
+  return value ? 'true' : 'false';
+}
+
+function decodeIndexBoolean(value: unknown): boolean {
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'string') return value.toLowerCase() !== 'false';
+  return Boolean(value);
+}
+
 /** Maps a stored guide to a DynamoDB item (removing undefined attributes). */
 export function toDynamoItem(
   guide: StoredGuideRecord
 ): Record<string, unknown> {
-  return stripUndefined(guide) as unknown as Record<string, unknown>;
+  const item = stripUndefined(guide) as unknown as Record<string, unknown>;
+  // DynamoDB GSI keys cannot be BOOLEAN; store the isPublic index key as S.
+  if (typeof item.isPublic === 'boolean') {
+    item.isPublic = encodeIndexBoolean(item.isPublic);
+  }
+  return item;
 }
 
 /** Maps a DynamoDB item back to a stored guide record. */
@@ -54,7 +69,12 @@ export function fromDynamoItem(
   item: Record<string, unknown> | undefined
 ): StoredGuideRecord | undefined {
   if (!item || typeof item.id !== 'string' || !item.id) return undefined;
-  return stripUndefined(item as unknown as StoredGuideRecord);
+  const guide = stripUndefined(item);
+  if ('isPublic' in guide) {
+    (guide as unknown as Record<string, unknown>).isPublic =
+      decodeIndexBoolean(guide.isPublic);
+  }
+  return guide as unknown as StoredGuideRecord;
 }
 
 /**
@@ -80,7 +100,11 @@ export function buildUpdatePlan(
       const nameToken = `#f${index}`;
       const valueToken = `:v${index}`;
       names[nameToken] = key;
-      values[valueToken] = stripUndefined(value);
+      const storedValue =
+        key === 'isPublic' && typeof value === 'boolean'
+          ? encodeIndexBoolean(value)
+          : value;
+      values[valueToken] = stripUndefined(storedValue);
       setParts.push(`${nameToken} = ${valueToken}`);
     }
     index += 1;

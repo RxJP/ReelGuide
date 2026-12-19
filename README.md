@@ -117,7 +117,7 @@ python3 infra/deploy.py destroy --stage dev
 
 Common options: `--stage`, `--region`, `--account-id`, `--profile`. `apply` also supports `--rebuild-extract` and `--skip-extract-image`.
 
-After `apply`, the command prints a ready-to-paste frontend environment snippet (`NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_COGNITO_USER_POOL_ID`, `NEXT_PUBLIC_COGNITO_CLIENT_ID`, `NEXT_PUBLIC_COGNITO_REGION`, `NEXT_PUBLIC_AUTH_MODE=cognito`) and saves outputs in `infra/.state.<stage>.json` (gitignored). Add those values to `frontend/.env.local`, then rebuild/start the frontend:
+After `apply`, the command prints a ready-to-paste frontend environment snippet (`NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_ASSETS_BASE_URL`, `NEXT_PUBLIC_COGNITO_USER_POOL_ID`, `NEXT_PUBLIC_COGNITO_CLIENT_ID`, `NEXT_PUBLIC_COGNITO_REGION`, `NEXT_PUBLIC_AUTH_MODE=cognito`) and saves outputs in `infra/.state.<stage>.json` (gitignored). Add those values to `frontend/.env.local`, then rebuild/start the frontend:
 
 ```bash
 npm --prefix frontend run build
@@ -138,8 +138,9 @@ python3 infra/smoke_test.py --stage dev --create-smoke-user
 
 Notes for AWS mode:
 
-- `TRANSCRIBE_PROVIDER` defaults to `fixture` (deterministic transcript) because Transcribe access can require a separate subscription; set `TRANSCRIBE_PROVIDER=aws` only after confirming access.
-- Bedrock model defaults are `amazon.nova-lite-v1:0` for planning + vision; ensure those models are enabled in your target region.
+- `TRANSCRIBE_PROVIDER` defaults to `aws` (live-verified in `us-east-1`); set `TRANSCRIBE_PROVIDER=fixture` for deterministic offline transcripts without Transcribe charges. If a Transcribe job fails, the transcriber falls back to the deterministic fixture transcript at runtime.
+- Bedrock planning + vision generation use the Amazon Bedrock Mantle OpenAI-compatible Chat Completions endpoint with SigV4 (existing pipeline role, no API keys stored). Default models are `qwen.qwen3-coder-next` (planning) and `qwen.qwen3-vl-235b-a22b-instruct` (vision). If calls fail, the pipeline falls back to deterministic planning/generation.
+- If CloudFront creation is blocked because the AWS account is not verified yet, `apply` falls back to private S3 asset delivery: pipeline records store direct S3 URLs and the API returns short-lived presigned GET URLs. Re-run `apply` after AWS verifies the account to create the CloudFront distribution and switch `NEXT_PUBLIC_ASSETS_BASE_URL` automatically.
 - The extract-frames Lambda uses a container image with static `ffmpeg`/`ffprobe` binaries (~293 MB combined), so the first `apply` requires Docker and takes longer.
 - See `infra/README.md` for all resources, environment variables, packaging details, outputs, cost notes, and safety behavior.
 

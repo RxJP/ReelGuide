@@ -1,8 +1,7 @@
-import {
-  BedrockRuntimeClient,
-  ConverseCommand,
-  type ContentBlock,
-} from '@aws-sdk/client-bedrock-runtime';
+import { createHash, createHmac, type Hash } from 'node:crypto';
+import { defaultProvider } from '@aws-sdk/credential-provider-node';
+import { HttpRequest } from '@smithy/core/protocols';
+import { SignatureV4 } from '@smithy/signature-v4';
 import { z } from 'zod';
 import {
   type CookbookChefNote,
@@ -26,22 +25,241 @@ import {
 import { clamp, formatSecondsToMMSS } from '../utils.js';
 import type { TranscriptResult } from './transcribe.js';
 
-export interface BedrockInvoker {
-  send(command: ConverseCommand): Promise<{
-    output?: {
-      message?: {
-        content?: Array<{ text?: string }>;
-      };
+export type BedrockContentBlock =
+  | { type: 'text'; text: string }
+  | {
+      type: 'image';
+      format: 'jpeg' | 'png' | 'webp' | 'gif';
+      bytes: Uint8Array;
     };
-  }>;
+
+export interface BedrockCompletionRequest {
+  modelId: string;
+  system: string;
+  content: BedrockContentBlock[];
+  maxTokens: number;
 }
 
-export function createBedrockInvoker(
-  region: string
-): BedrockInvoker {
-  const client = new BedrockRuntimeClient({ region });
+export interface BedrockInvoker {
+  complete(request: BedrockCompletionRequest): Promise<string>;
+}
+
+type MantleContentPart =
+  | { type: 'text'; text: string }
+  | { type: 'image_url'; image_url: { url: string } };
+
+interface MantleMessage {
+  role: 'system' | 'user';
+  content: string | MantleContentPart[];
+}
+
+export interface MantleChatBody {
+  model: string;
+  messages: MantleMessage[];
+  max_tokens: number;
+  temperature: number;
+  top_p: number;
+}
+
+interface AwsCredentialsLike {
+  accessKeyId: string;
+  secretAccessKey: string;
+  sessionToken?: string;
+}
+
+type Sha256Hasher = {
+  update(data: string | Uint8Array): Sha256Hasher;
+  digest(): Buffer;
+};
+
+/** SignatureV4 hash implementation; a constructor secret switches to HMAC-SHA256. */
+class Sha256 {
+  private readonly hash: Sha256Hasher;
+
+  constructor(secret?: unknown) {
+    if (secret === undefined) {
+      this.hash = createHash('sha256');
+    } else if (secret instanceof Uint8Array) {
+      this.hash = createHmac('sha256', secret);
+    } else {
+      this.hash = createHmac('sha256', String(secret));
+    }
+  }
+
+  update(data: string | Uint8Array): this {
+    this.hash.update(typeof data === 'string' ? data : Buffer.from(data));
+    return this;
+  }
+
+  async digest(): Promise<Uint8Array> {
+    return new Uint8Array(this.hash.digest());
+  }
+}
+
+function toMantleUserContent(
+  content: BedrockContentBlock[]
+): string | MantleContentPart[] {
+  const hasImages = content.some((block) => block.type === 'image');
+  if (!hasImages) {
+    return content
+      .filter(
+        (block): block is Extract<BedrockContentBlock, { type: 'text' }> =>
+          block.type === 'text'
+      )
+      .map((block) => block.text)
+      .join('\n');
+  }
+  return content.map((block): MantleContentPart =>
+    block.type === 'text'
+      ? { type: 'text', text: block.text }
+      : {
+          type: 'image_url',
+          image_url: {
+            url: `data:image/${block.format};base64,${Buffer.from(block.bytes).toString('base64')}`,
+          },
+        }
+  );
+}
+
+export function buildMantleChatBody(
+  request: BedrockCompletionRequest
+): MantleChatBody {
   return {
-    send: (command) => client.send(command),
+    model: request.modelId,
+    messages: [
+      { role: 'system', content: request.system },
+      { role: 'user', content: toMantleUserContent(request.content) },
+    ],
+    max_tokens: request.maxTokens,
+    temperature: 0.2,
+    top_p: 0.9,
+  };
+}
+
+export function extractMantleText(payload: unknown): string {
+  const choices = (
+    payload as {
+      choices?: Array<{ message?: { content?: unknown } }>;
+    } | null
+  )?.choices;
+  const content = choices?.[0]?.message?.content;
+  if (typeof content === 'string') return content.trim();
+  if (Array.isArray(content)) {
+    return content
+      .map((part) => {
+        if (typeof part === 'string') return part;
+        if (part && typeof part === 'object' && 'text' in part) {
+          const text = (part as { text?: unknown }).text;
+          return typeof text === 'string' ? text : '';
+        }
+        return '';
+      })
+      .filter(Boolean)
+      .join('\n')
+      .trim();
+  }
+  return '';
+}
+
+function mantleErrorMessage(status: number, raw: string): string {
+  let detail = raw.trim().slice(0, 400);
+  try {
+    const payload = JSON.parse(raw) as {
+      error?: { message?: unknown } | string;
+      message?: unknown;
+    };
+    if (typeof payload.error === 'string') {
+      detail = payload.error;
+    } else if (
+      payload.error &&
+      typeof payload.error === 'object' &&
+      typeof payload.error.message === 'string'
+    ) {
+      detail = payload.error.message;
+    } else if (typeof payload.message === 'string') {
+      detail = payload.message;
+    }
+  } catch {
+    // Keep raw response snippet.
+  }
+  return `Bedrock Mantle request failed (HTTP ${status})${detail ? `: ${detail}` : ''}`;
+}
+
+export interface BedrockInvokerOptions {
+  endpoint?: string;
+  credentials?:
+    | AwsCredentialsLike
+    | (() => Promise<AwsCredentialsLike>);
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+}
+
+/**
+ * Calls Amazon Bedrock's Mantle OpenAI-compatible Chat Completions endpoint,
+ * signed with AWS SigV4 using the runtime IAM role (no API keys stored).
+ */
+export function createBedrockInvoker(
+  region: string,
+  options: BedrockInvokerOptions = {}
+): BedrockInvoker {
+  const endpoint = new URL(
+    options.endpoint ??
+      `https://bedrock-mantle.${region}.api.aws/v1/chat/completions`
+  );
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const credentials = options.credentials ?? defaultProvider();
+  const timeoutMs = options.timeoutMs ?? 120_000;
+  const signer = new SignatureV4({
+    credentials: credentials as ConstructorParameters<
+      typeof SignatureV4
+    >[0]['credentials'],
+    region,
+    service: 'bedrock-mantle',
+    sha256: Sha256 as unknown as ConstructorParameters<
+      typeof SignatureV4
+    >[0]['sha256'],
+  });
+
+  return {
+    async complete(request) {
+      const body = JSON.stringify(buildMantleChatBody(request));
+      const signed = await signer.sign(
+        new HttpRequest({
+          method: 'POST',
+          protocol: endpoint.protocol,
+          hostname: endpoint.hostname,
+          path: `${endpoint.pathname}${endpoint.search}`,
+          query: {},
+          headers: {
+            'content-type': 'application/json',
+            accept: 'application/json',
+            host: endpoint.host,
+          },
+          body,
+        })
+      );
+      const response = await fetchImpl(endpoint, {
+        method: 'POST',
+        headers: signed.headers,
+        body: signed.body,
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      const raw = await response.text();
+      if (!response.ok) {
+        throw new Error(mantleErrorMessage(response.status, raw));
+      }
+      let payload: unknown;
+      try {
+        payload = JSON.parse(raw);
+      } catch {
+        throw new Error('Bedrock Mantle returned invalid JSON');
+      }
+      const text = extractMantleText(payload);
+      if (!text) {
+        throw new Error('Bedrock Mantle returned an empty response');
+      }
+      return text;
+    },
   };
 }
 
@@ -518,31 +736,21 @@ export function buildGenerationPrompt(request: GenerationRequest): string {
     .join('\n');
 }
 
-async function invokeConverse(options: {
+async function invokeBedrock(options: {
   client: BedrockInvoker;
   modelId: string;
   system: string;
-  content: ContentBlock[];
+  content: BedrockContentBlock[];
   maxTokens: number;
 }): Promise<string> {
-  const response = await options.client.send(
-    new ConverseCommand({
+  const text = (
+    await options.client.complete({
       modelId: options.modelId,
-      system: [{ text: options.system }],
-      messages: [{ role: 'user', content: options.content }],
-      inferenceConfig: {
-        maxTokens: options.maxTokens,
-        temperature: 0.2,
-        topP: 0.9,
-      },
+      system: options.system,
+      content: options.content,
+      maxTokens: options.maxTokens,
     })
-  );
-  const blocks = response.output?.message?.content ?? [];
-  const text = blocks
-    .map((block) => ('text' in block && typeof block.text === 'string' ? block.text : ''))
-    .filter(Boolean)
-    .join('\n')
-    .trim();
+  ).trim();
   if (!text) {
     throw new Error('Bedrock returned an empty response');
   }
@@ -575,11 +783,11 @@ export class BedrockPlanner implements Planner {
       );
     try {
       const { system, prompt } = buildPlanPrompt(input);
-      const text = await invokeConverse({
+      const text = await invokeBedrock({
         client: this.options.client,
         modelId: this.options.modelId,
         system,
-        content: [{ text: prompt }],
+        content: [{ type: 'text', text: prompt }],
         maxTokens: this.options.maxTokens ?? 1200,
       });
       const raw = extractJsonObject(text);
@@ -630,33 +838,37 @@ export interface GuideGenerator {
 function buildVisionContent(
   request: GenerateRequest,
   repairNote?: string
-): ContentBlock[] {
+): BedrockContentBlock[] {
   const maxFrames = Math.max(1, request.maxFrames ?? 8);
   const prompt = buildGenerationPrompt(request);
-  const content: ContentBlock[] = [{ text: prompt }];
+  const content: BedrockContentBlock[] = [
+    { type: 'text', text: prompt },
+  ];
   const visionFrames = request.frames.slice(0, maxFrames);
   if (visionFrames.length > 0) {
     content.push({
+      type: 'text',
       text: `Attached frames (${visionFrames.length}):`,
     });
     for (let index = 0; index < visionFrames.length; index += 1) {
       const frame = visionFrames[index];
       if (!frame) continue;
       content.push({
+        type: 'text',
         text: `Frame ${index + 1} — moment ${frame.momentId ?? 'n/a'} at ${frame.time} (${frame.seconds}s)${frame.label ? `: ${frame.label}` : ''}`,
       });
       if (frame.jpegBytes && frame.jpegBytes.byteLength > 0) {
         content.push({
-          image: {
-            format: 'jpeg',
-            source: { bytes: frame.jpegBytes },
-          },
+          type: 'image',
+          format: 'jpeg',
+          bytes: frame.jpegBytes,
         });
       }
     }
   }
   if (repairNote) {
     content.push({
+      type: 'text',
       text: `Your previous response could not be used: ${repairNote}. Return only valid JSON matching the required shape, using supplied momentIds only.`,
     });
   }
@@ -712,7 +924,7 @@ export class BedrockGuideGenerator implements GuideGenerator {
           input,
           attempt === 0 ? undefined : lastError
         );
-        const text = await invokeConverse({
+        const text = await invokeBedrock({
           client: this.options.client,
           modelId: this.options.modelId,
           system,

@@ -31,6 +31,7 @@ function isDirectImageSource(src: string): boolean {
   if (src.startsWith(API_BASE_URL)) return true;
   if (ASSETS_BASE_URL && src.startsWith(ASSETS_BASE_URL)) return true;
   if (/^https:\/\/[^/]+\.cloudfront\.net(\/|$)/i.test(src)) return true;
+  if (/^https:\/\/[^/]+\.amazonaws\.com(\/|$)/i.test(src)) return true;
   return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(src);
 }
 

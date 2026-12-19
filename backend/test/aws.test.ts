@@ -32,6 +32,7 @@ import {
   type TranscribeInput,
 } from '../src/aws/transcribe.js';
 import { fallbackPlan } from '../src/pipeline/plan.js';
+import { presentGuideForApi } from '../src/guide-presenter.js';
 import { formatSecondsToMMSS } from '../src/utils.js';
 import type { StoredGuideRecord } from '../src/types.js';
 
@@ -64,7 +65,11 @@ test('loadAwsConfig validates required env and defaults', () => {
   assert.equal(config.authMode, 'cognito');
   assert.equal(config.transcribeProvider, 'fixture');
   assert.equal(config.assetsBaseUrl, 'https://cdn.example');
-  assert.equal(config.bedrockPlanModelId, 'amazon.nova-lite-v1:0');
+  assert.equal(config.bedrockPlanModelId, 'qwen.qwen3-coder-next');
+  assert.equal(
+    config.bedrockVisionModelId,
+    'qwen.qwen3-vl-235b-a22b-instruct'
+  );
   assert.equal(config.planMaxMoments, 8);
 
   assert.throws(
@@ -136,6 +141,7 @@ test('S3Storage presigns, reads, uploads, copies, and deletes objects', async ()
     },
   };
   let signedInput: Record<string, unknown> | undefined;
+  const lastSignedInput = () => signedInput;
   const storage = new S3Storage({
     region: 'us-east-1',
     rawBucket: 'raw-bucket',
@@ -161,9 +167,9 @@ test('S3Storage presigns, reads, uploads, copies, and deletes objects', async ()
     baseUrl: 'https://api.example',
   });
   assert.equal(presign.uploadUrl, 'https://signed.example/put');
-  assert.equal(signedInput?.Bucket, 'raw-bucket');
-  assert.equal(signedInput?.Key, presign.s3Key);
-  assert.equal(signedInput?.ContentType, 'video/mp4');
+  assert.equal(lastSignedInput()?.Bucket, 'raw-bucket');
+  assert.equal(lastSignedInput()?.Key, presign.s3Key);
+  assert.equal(lastSignedInput()?.ContentType, 'video/mp4');
 
   assert.equal(await storage.rawFileExists('uploads/alice/guide_1/a.mp4'), true);
   assert.equal(await storage.rawFileExists('missing'), false);
@@ -220,6 +226,126 @@ test('S3Storage presigns, reads, uploads, copies, and deletes objects', async ()
     storage.placeholderUrl('ignored', 'cookbook.jpg'),
     'https://cdn.example/placeholders/cookbook.jpg'
   );
+
+  signedInput = undefined;
+  assert.equal(
+    await storage.resolveAssetUrl(
+      'https://assets-bucket.s3.us-east-1.amazonaws.com/guide_1/frames/frame-1.jpg'
+    ),
+    'https://signed.example/put'
+  );
+  assert.equal(lastSignedInput()?.Bucket, 'assets-bucket');
+  assert.equal(lastSignedInput()?.Key, 'guide_1/frames/frame-1.jpg');
+
+  signedInput = undefined;
+  assert.equal(
+    await storage.resolveAssetUrl(
+      'https://d111111abcdef8.cloudfront.net/guide_1/frames/frame-1.jpg'
+    ),
+    'https://d111111abcdef8.cloudfront.net/guide_1/frames/frame-1.jpg'
+  );
+  assert.equal(lastSignedInput(), undefined);
+});
+
+test('guide presenter rewrites stored asset URLs and deduplicates signing', async () => {
+  const base = 'https://assets-bucket.s3.us-east-1.amazonaws.com';
+  const resolvedUrls: string[] = [];
+  const record = {
+    id: 'g1',
+    title: 'Test guide',
+    summary: 'Summary',
+    template: 'cookbook',
+    category: 'cooking',
+    status: 'completed',
+    statusLabel: 'Completed',
+    isPublic: true,
+    duration: '00:10',
+    durationSeconds: 10,
+    createdAtLabel: 'Today',
+    coverImage: `${base}/g1/frames/cover.jpg`,
+    language: 'en-US',
+    languageDisplay: 'English (US)',
+    videoFileName: 'video.mp4',
+    videoFileSizeLabel: '1 MB',
+    videoResolution: '1280×720 MP4',
+    ownerId: 'alice',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    s3Key: 'uploads/alice/g1/video.mp4',
+    videoUrl: `${base}/g1/video.mp4`,
+    extractedFrames: [
+      { time: '00:00', seconds: 0, dataUrl: `${base}/g1/frames/frame-1.jpg` },
+    ],
+    cookbook: {
+      editionNumber: '1',
+      plateLabel: 'Plate',
+      kicker: 'Kicker',
+      headlinePrefix: 'Headline',
+      headlineItalic: 'Italic',
+      summary: 'Summary',
+      prepTime: '1 min',
+      cookTime: '2 min',
+      servings: '2',
+      yieldNote: 'Yield',
+      keyComponentNote: 'Note',
+      keyComponentFrameUrl: `${base}/g1/frames/frame-2.jpg`,
+      ingredients: [
+        {
+          quantity: '1',
+          unit: 'cup',
+          name: 'Water',
+          note: '',
+          seekTime: '00:00',
+          seekSeconds: 0,
+          chapter: '01',
+          frameUrl: `${base}/g1/frames/frame-1.jpg`,
+          progressPct: 0,
+        },
+      ],
+      steps: [
+        {
+          stepNumber: '01',
+          sectionTag: 'Prep',
+          title: 'Boil',
+          description: 'Boil water',
+          seekTime: '00:00',
+          seekSeconds: 0,
+          chapter: '01',
+          frameUrl: `${base}/g1/frames/frame-1.jpg`,
+          progressPct: 0,
+          layout: 'text-left',
+        },
+      ],
+      chefQuote: 'Quote',
+      chefNotes: [],
+    },
+  } as unknown as StoredGuideRecord;
+
+  const presented = await presentGuideForApi(record, async (url) => {
+    resolvedUrls.push(url);
+    return `signed:${url}`;
+  });
+
+  assert.equal(presented.coverImage, `signed:${record.coverImage}`);
+  assert.equal(presented.videoUrl, `signed:${record.videoUrl}`);
+  assert.equal(
+    presented.extractedFrames?.[0]?.dataUrl,
+    `signed:${record.extractedFrames?.[0]?.dataUrl}`
+  );
+  assert.equal(
+    presented.cookbook?.keyComponentFrameUrl,
+    `signed:${record.cookbook?.keyComponentFrameUrl}`
+  );
+  assert.equal(
+    presented.cookbook?.ingredients[0]?.frameUrl,
+    `signed:${record.cookbook?.ingredients[0]?.frameUrl}`
+  );
+  assert.equal(
+    presented.cookbook?.steps[0]?.frameUrl,
+    `signed:${record.cookbook?.steps[0]?.frameUrl}`
+  );
+  assert.equal('s3Key' in presented, false);
+  // cover, video, frame-1 (frameUrl duplicates), frame-2 = 4 unique URLs.
+  assert.equal(resolvedUrls.length, 4);
 });
 
 test('DynamoGuideStore maps items, builds update expressions, and handles conditional failures', async () => {
@@ -232,6 +358,23 @@ test('DynamoGuideStore maps items, builds update expressions, and handles condit
   assert.equal('notes' in item, false);
   assert.equal(fromDynamoItem(item)?.ownerId, 'alice');
   assert.equal(fromDynamoItem({ title: 'no id' }), undefined);
+
+  const publicItem = toDynamoItem({
+    id: 'g2',
+    isPublic: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  } as unknown as StoredGuideRecord);
+  assert.equal(publicItem.isPublic, 'true');
+  assert.equal(fromDynamoItem(publicItem)?.isPublic, true);
+  const privateItem = toDynamoItem({
+    id: 'g3',
+    isPublic: false,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  } as unknown as StoredGuideRecord);
+  assert.equal(privateItem.isPublic, 'false');
+  assert.equal(fromDynamoItem(privateItem)?.isPublic, false);
+  const visibilityPlan = buildUpdatePlan({ isPublic: false });
+  assert.equal(visibilityPlan?.ExpressionAttributeValues?.[':v0'], 'false');
 
   const plan = buildUpdatePlan({
     status: 'failed',
@@ -465,19 +608,19 @@ test('Transcribe fixtures, parser, AWS polling, and fallback', async () => {
 
 function makeInvoker(responses: string[]): {
   invoker: BedrockInvoker;
-  inputs: Array<Record<string, unknown>>;
+  requests: Array<Parameters<BedrockInvoker['complete']>[0]>;
 } {
-  const inputs: Array<Record<string, unknown>> = [];
+  const requests: Array<Parameters<BedrockInvoker['complete']>[0]> = [];
   let index = 0;
   const invoker: BedrockInvoker = {
-    async send(command) {
-      inputs.push(command.input as unknown as Record<string, unknown>);
+    async complete(request) {
+      requests.push(request);
       const text = responses[Math.min(index, responses.length - 1)] ?? '';
       index += 1;
-      return { output: { message: { content: [{ text }] } } };
+      return text;
     },
   };
-  return { invoker, inputs };
+  return { invoker, requests };
 }
 
 test('Bedrock planner parses structured output and falls back on failure', async () => {
@@ -494,7 +637,7 @@ test('Bedrock planner parses structured output and falls back on failure', async
   ]);
   const planner = new BedrockPlanner({
     client: good.invoker,
-    modelId: 'amazon.nova-lite-v1:0',
+    modelId: 'qwen.qwen3-coder-next',
   });
   const plan = await planner.plan({
     title: 'Ramen',
@@ -510,16 +653,16 @@ test('Bedrock planner parses structured output and falls back on failure', async
     plan.moments.map((moment) => moment.seconds),
     [5, 25, 50]
   );
-  assert.equal(good.inputs[0]?.modelId, 'amazon.nova-lite-v1:0');
+  assert.equal(good.requests[0]?.modelId, 'qwen.qwen3-coder-next');
   assert.match(
-    JSON.stringify(good.inputs[0]?.messages),
+    JSON.stringify(good.requests[0]?.content),
     /Homemade Ramen/
   );
 
   const bad = makeInvoker(['not json at all']);
   const fallbackPlanner = new BedrockPlanner({
     client: bad.invoker,
-    modelId: 'amazon.nova-lite-v1:0',
+    modelId: 'qwen.qwen3-coder-next',
   });
   const fallback = await fallbackPlanner.plan({
     title: 'Ramen',
@@ -593,10 +736,10 @@ test('guide generation grounds frame URLs/timestamps and falls back after repair
       ],
     },
   });
-  const { invoker, inputs } = makeInvoker([cookbookOutput]);
+  const { invoker, requests } = makeInvoker([cookbookOutput]);
   const generator = new BedrockGuideGenerator({
     client: invoker,
-    modelId: 'amazon.nova-lite-v1:0',
+    modelId: 'qwen.qwen3-vl-235b-a22b-instruct',
   });
   const generated = await generator.generate({
     title: 'Homemade Ramen',
@@ -625,18 +768,15 @@ test('guide generation grounds frame URLs/timestamps and falls back after repair
   assert.equal(cookbook.steps[0]?.layout, 'frame-left');
   assert.equal(cookbook.ingredients[1]?.seekSeconds, 22);
 
-  const content = inputs[0]?.messages as Array<{
-    content?: Array<{ image?: unknown; text?: string }>;
-  }>;
-  const imageBlocks =
-    content[0]?.content?.filter((block) => block.image !== undefined) ?? [];
+  const content = requests[0]?.content ?? [];
+  const imageBlocks = content.filter((block) => block.type === 'image');
   assert.equal(imageBlocks.length, 2);
   assert.match(JSON.stringify(content), /moment m2/);
 
   const bad = makeInvoker(['{"summary": "missing sections"}']);
   const fallbackGenerator = new BedrockGuideGenerator({
     client: bad.invoker,
-    modelId: 'amazon.nova-lite-v1:0',
+    modelId: 'qwen.qwen3-vl-235b-a22b-instruct',
   });
   const fallback = await fallbackGenerator.generate({
     title: 'Homemade Ramen',
@@ -651,7 +791,7 @@ test('guide generation grounds frame URLs/timestamps and falls back after repair
     placeholderUrl: 'https://cdn.example/placeholders/cookbook.jpg',
   });
   assert.equal(fallback.usedFallback, true);
-  assert.equal(bad.inputs.length, 2);
+  assert.equal(bad.requests.length, 2);
   assert.ok(fallback.content.cookbook);
   assert.equal(fallback.content.cookbook.ingredients.length, 4);
   assert.equal(
@@ -787,7 +927,110 @@ test('state machine ASL defines the ordered two-phase pipeline with failure hand
   }
 });
 
-test('createBedrockInvoker returns a send-capable invoker', () => {
-  const invoker = createBedrockInvoker('us-east-1');
-  assert.equal(typeof invoker.send, 'function');
+test('createBedrockInvoker signs Mantle Chat Completions requests and parses responses', async () => {
+  const calls: Array<{ url: string; init: RequestInit }> = [];
+  const invoker = createBedrockInvoker('us-east-1', {
+    credentials: {
+      accessKeyId: 'AKIDEXAMPLE',
+      secretAccessKey: 'secret',
+      sessionToken: 'token',
+    },
+    fetchImpl: async (input, init) => {
+      calls.push({ url: input.toString(), init: init ?? {} });
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: '{"summary":"ok"}' } }],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    },
+  });
+  const text = await invoker.complete({
+    modelId: 'qwen.qwen3-vl-235b-a22b-instruct',
+    system: 'System prompt',
+    content: [
+      { type: 'text', text: 'Describe frame' },
+      { type: 'image', format: 'jpeg', bytes: new Uint8Array([1, 2, 3]) },
+    ],
+    maxTokens: 500,
+  });
+  assert.equal(text, '{"summary":"ok"}');
+  assert.equal(calls.length, 1);
+  const call = calls[0];
+  assert.ok(call);
+  assert.equal(
+    call.url,
+    'https://bedrock-mantle.us-east-1.api.aws/v1/chat/completions'
+  );
+  const headers = call.init.headers as Record<string, string>;
+  assert.match(
+    headers.authorization ?? '',
+    /^AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE\/\d{8}\/us-east-1\/bedrock-mantle\/aws4_request/
+  );
+  assert.equal(headers['x-amz-security-token'], 'token');
+  const body = JSON.parse(String(call.init.body)) as {
+    model: string;
+    max_tokens: number;
+    messages: Array<{ role: string; content: unknown }>;
+  };
+  assert.equal(body.model, 'qwen.qwen3-vl-235b-a22b-instruct');
+  assert.equal(body.max_tokens, 500);
+  assert.deepEqual(body.messages[0], {
+    role: 'system',
+    content: 'System prompt',
+  });
+  assert.deepEqual(body.messages[1], {
+    role: 'user',
+    content: [
+      { type: 'text', text: 'Describe frame' },
+      {
+        type: 'image_url',
+        image_url: { url: 'data:image/jpeg;base64,AQID' },
+      },
+    ],
+  });
+
+  const textOnlyCalls: RequestInit[] = [];
+  const textOnly = createBedrockInvoker('us-east-1', {
+    credentials: { accessKeyId: 'AKIDEXAMPLE', secretAccessKey: 'secret' },
+    fetchImpl: async (_input, init) => {
+      textOnlyCalls.push(init ?? {});
+      return new Response(
+        JSON.stringify({ choices: [{ message: { content: 'plain' } }] }),
+        { status: 200 }
+      );
+    },
+  });
+  assert.equal(
+    await textOnly.complete({
+      modelId: 'qwen.qwen3-coder-next',
+      system: 'System',
+      content: [{ type: 'text', text: 'Plan moments' }],
+      maxTokens: 100,
+    }),
+    'plain'
+  );
+  const textBody = JSON.parse(String(textOnlyCalls[0]?.body)) as {
+    messages: Array<{ content: unknown }>;
+  };
+  assert.equal(textBody.messages[1]?.content, 'Plan moments');
+
+  const failing = createBedrockInvoker('us-east-1', {
+    credentials: { accessKeyId: 'AKIDEXAMPLE', secretAccessKey: 'secret' },
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({ error: { message: 'Operation not allowed' } }),
+        { status: 400 }
+      ),
+  });
+  await assert.rejects(
+    () =>
+      failing.complete({
+        modelId: 'qwen.qwen3-coder-next',
+        system: 'System',
+        content: [{ type: 'text', text: 'hi' }],
+        maxTokens: 10,
+      }),
+    /Bedrock Mantle request failed \(HTTP 400\): Operation not allowed/
+  );
 });
