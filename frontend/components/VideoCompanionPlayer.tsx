@@ -147,7 +147,7 @@ export function VideoCompanionPlayer({
 
   const accentBtnClass =
     variant === 'cookbook'
-      ? 'bg-light-accent-orange text-light-on-accent-orange'
+      ? 'bg-light-surface-butter text-light-on-surface-butter border border-light-primary'
       : 'bg-light-accent-olive text-light-on-accent-olive';
 
   const progressFillClass =
@@ -200,7 +200,7 @@ export function VideoCompanionPlayer({
             className="w-full h-full object-cover"
           />
         )}
-        <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-sm bg-light-primary text-light-surface-butter border border-light-outline font-mono text-xs font-medium tabular-nums">
+        <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-on-accent-orange font-mono text-xs font-medium tabular-nums">
           <span>{formatSecondsToMMSS(currentSeconds)}</span> / {duration}
         </div>
       </div>
@@ -213,7 +213,7 @@ export function VideoCompanionPlayer({
             aria-label={
               isPlaying ? 'Pause companion video' : 'Play companion video'
             }
-            className={`w-9 h-9 rounded-sm ${accentBtnClass} flex items-center justify-center shrink-0 hover:bg-light-surface-butter transition-colors duration-150 cursor-pointer`}
+            className={`w-9 h-9 rounded-sm ${accentBtnClass} flex items-center justify-center shrink-0 hover:bg-light-surface-butter hover:text-light-on-surface-butter transition-colors duration-150 cursor-pointer`}
           >
             {isPlaying ? (
               <Pause className="w-4 h-4" aria-hidden="true" />

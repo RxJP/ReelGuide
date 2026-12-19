@@ -160,7 +160,7 @@ function LibraryCard({ guide, busy, onRetry, onDelete }: LibraryCardProps) {
             <span
               className={`px-2 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${
                 isCookbook
-                  ? 'bg-light-accent-orange text-light-on-accent-orange'
+                  ? 'bg-light-surface-butter text-light-on-surface-butter border border-light-primary'
                   : 'bg-light-accent-olive text-light-on-accent-olive'
               }`}
             >

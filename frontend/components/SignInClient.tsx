@@ -266,7 +266,7 @@ export function SignInClient() {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-1 inline-flex items-center justify-center px-4 py-2.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary font-label text-sm font-semibold hover:bg-light-surface-butter transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            className="mt-1 inline-flex items-center justify-center px-4 py-2.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary font-label text-sm font-semibold hover:bg-light-surface-butter hover:text-light-on-surface-butter transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {submitting
               ? 'Signing in…'

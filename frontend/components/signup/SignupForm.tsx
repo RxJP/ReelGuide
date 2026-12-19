@@ -240,7 +240,7 @@ export function SignupForm({
           <button
             type="submit"
             disabled={submitting || !confirmationCode.trim()}
-            className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter font-label text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter hover:text-light-on-surface-butter font-label text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : null}
             Confirm email <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -341,7 +341,7 @@ export function SignupForm({
           <button
             type="submit"
             disabled={submitting}
-            className="mt-1 w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter font-label text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
+            className="mt-1 w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter hover:text-light-on-surface-butter font-label text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : null}
             Create account <ArrowRight className="w-4 h-4" aria-hidden="true" />

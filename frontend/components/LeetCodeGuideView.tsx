@@ -272,7 +272,7 @@ export function LeetCodeGuideView({
                         progressPct: step.progressPct,
                       })
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-light-surface-butter border border-light-primary font-mono text-xs font-medium text-light-on-surface-butter tabular-nums shrink-0 hover:bg-light-accent-orange transition-colors duration-150 cursor-pointer no-print"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-light-surface-butter border border-light-primary font-mono text-xs font-medium text-light-on-surface-butter tabular-nums shrink-0 hover:bg-light-accent-orange hover:text-light-on-accent-orange transition-colors duration-150 cursor-pointer no-print"
                   >
                     <Play className="w-3 h-3" aria-hidden="true" />
                     <span>{step.seekTime}</span>

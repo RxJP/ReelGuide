@@ -282,7 +282,7 @@ export function ProcessingClient({ guideId }: { guideId?: string }) {
     guide.template === 'cookbook' ? 'Cookbook' : 'LeetCode';
   const templatePillClass =
     guide.template === 'cookbook'
-      ? 'bg-light-accent-orange text-light-on-accent-orange'
+      ? 'bg-light-surface-butter text-light-on-surface-butter border border-light-primary'
       : 'bg-light-accent-olive text-light-on-accent-olive';
 
   const stages = [
@@ -335,7 +335,7 @@ export function ProcessingClient({ guideId }: { guideId?: string }) {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-light-outline-variant">
         <div className="flex flex-col gap-2">
           <div className="inline-flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-sm bg-light-surface-butter text-light-on-surface-butter border border-light-primary font-label text-xs font-semibold uppercase tracking-wider">
+            <span className="px-2.5 py-0.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary font-label text-xs font-semibold uppercase tracking-wider">
               Editorial Pipeline
             </span>
             <span className="font-mono text-xs font-medium text-light-on-surface-variant tabular-nums">

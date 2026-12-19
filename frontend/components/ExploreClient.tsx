@@ -32,10 +32,10 @@ function ExploreMasonryCard({ guide }: { guide: GuideRecord }) {
         >
           <div className="p-6 flex flex-col gap-2 border-b border-light-primary">
             <div className="flex items-center justify-between gap-2">
-              <span className="px-2.5 py-0.5 rounded-sm bg-light-accent-olive text-light-on-accent-olive font-label text-xs font-semibold uppercase tracking-wider">
+              <span className={`px-2.5 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${guide.category === 'cooking' ? 'bg-light-surface-butter text-light-on-surface-butter' : 'bg-light-accent-olive text-light-on-accent-olive'}`}>
                 {categoryLabel}
               </span>
-              <span className="font-mono text-xs font-medium text-light-on-surface-butter tabular-nums">
+              <span className="font-mono text-xs font-medium text-light-accent-orange tabular-nums">
                 {guide.duration}
               </span>
             </div>
@@ -112,10 +112,10 @@ function ExploreMasonryCard({ guide }: { guide: GuideRecord }) {
           </div>
           <div className="p-6 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="px-2.5 py-0.5 rounded-sm bg-light-accent-olive text-light-on-accent-olive font-label text-xs font-semibold uppercase tracking-wider">
+              <span className={`px-2.5 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${guide.category === 'cooking' ? 'bg-light-surface-butter text-light-on-surface-butter' : 'bg-light-accent-olive text-light-on-accent-olive'}`}>
                 {categoryLabel}
               </span>
-              <span className="font-mono text-xs font-medium text-light-surface-butter tabular-nums">
+              <span className="font-mono text-xs font-medium text-light-on-accent-pink tabular-nums">
                 {guide.duration}
               </span>
             </div>
@@ -131,7 +131,6 @@ function ExploreMasonryCard({ guide }: { guide: GuideRecord }) {
     );
   }
 
-  const isBurgundyTag = guide.id === 'butter-chicken';
   const containerBg =
     tone === 'cream-low' ? 'bg-light-surface-container-low' : 'bg-light-surface';
 
@@ -155,11 +154,9 @@ function ExploreMasonryCard({ guide }: { guide: GuideRecord }) {
           <div className="flex items-center justify-between gap-2">
             <span
               className={`px-2.5 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${
-                isBurgundyTag
-                  ? 'bg-light-accent-burgundy text-light-on-accent-burgundy'
-                  : guide.category === 'cooking'
-                    ? 'bg-light-accent-orange text-light-on-accent-orange'
-                    : 'bg-light-accent-olive text-light-on-accent-olive'
+                guide.category === 'cooking'
+                  ? 'bg-light-surface-butter text-light-on-surface-butter'
+                  : 'bg-light-accent-olive text-light-on-accent-olive'
               }`}
             >
               {categoryLabel}
@@ -211,7 +208,7 @@ export function ExploreClient() {
             className="lg:col-span-6 flex flex-col gap-6"
           >
             <div className="inline-flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-sm bg-light-surface-butter text-light-on-surface-butter border border-light-primary font-label text-xs font-semibold uppercase tracking-wider">
+              <span className="px-2.5 py-1 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary font-label text-xs font-semibold uppercase tracking-wider">
                 Issue 04 — Visual Knowledge Archive
               </span>
             </div>
@@ -264,10 +261,10 @@ export function ExploreClient() {
                 className="col-span-12 sm:col-span-7 group block bg-light-surface-container-low border border-light-primary rounded-lg overflow-hidden"
               >
                 <div className="px-4 py-2 border-b border-light-outline-variant flex items-center justify-between bg-light-surface">
-                  <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-accent-burgundy">
+                  <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-accent-orange">
                     Plate 01 · Cookbook
                   </span>
-                  <span className="font-mono text-xs font-medium text-light-on-surface-variant tabular-nums">
+                  <span className="font-mono text-xs font-medium text-light-accent-orange tabular-nums">
                     {heroCookbook?.duration ?? '14:20'}
                   </span>
                 </div>
@@ -301,7 +298,7 @@ export function ExploreClient() {
                     <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-on-surface">
                       Plate 02 · LeetCode
                     </span>
-                    <span className="font-mono text-xs font-medium text-light-on-surface tabular-nums">
+                    <span className="font-mono text-xs font-medium text-light-accent-orange tabular-nums">
                       {heroLeetcode?.duration ?? '09:45'}
                     </span>
                   </div>

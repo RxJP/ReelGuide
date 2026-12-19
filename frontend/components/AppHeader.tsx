@@ -167,7 +167,7 @@ export function AppHeader() {
           <Link
             href="/upload"
             aria-current={isUpload ? 'page' : undefined}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter transition-colors duration-150 whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter hover:text-light-on-surface-butter transition-colors duration-150 whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline font-label text-sm font-semibold">Upload Video</span>

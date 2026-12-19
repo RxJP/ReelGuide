@@ -554,7 +554,7 @@ export function UploadClient() {
               <div className="p-6 flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange font-label text-xs font-semibold uppercase tracking-wider">
+                    <span className="px-2.5 py-0.5 rounded-sm bg-light-surface-butter text-light-on-surface-butter border border-light-primary font-label text-xs font-semibold uppercase tracking-wider">
                       Cookbook
                     </span>
                   </div>
@@ -687,7 +687,7 @@ export function UploadClient() {
           <button
             type="submit"
             disabled={!selectedFile || isBusy}
-            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-primary hover:bg-light-surface-butter hover:text-light-on-surface-butter transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <span className="font-label text-sm font-semibold">
               {submitPhase === 'uploading'

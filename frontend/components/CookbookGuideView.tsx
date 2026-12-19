@@ -312,7 +312,7 @@ export function CookbookGuideView({
             </div>
 
             {/* Editorial Ingredient Frame Plate */}
-            <div className="md:col-span-4 bg-light-surface-butter border border-light-primary rounded-sm overflow-hidden">
+            <div className="md:col-span-4 bg-light-accent-orange border border-light-primary rounded-sm overflow-hidden">
               <div className="aspect-[4/3] overflow-hidden border-b border-light-primary">
                 <EditorialImage
                   src={cookbook.keyComponentFrameUrl}
@@ -322,10 +322,10 @@ export function CookbookGuideView({
                 />
               </div>
               <div className="p-4">
-                <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-on-surface-butter block">
+                <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-on-accent-orange block">
                   Key Component
                 </span>
-                <p className="font-body text-[15px] text-light-on-surface-butter mt-1">
+                <p className="font-body text-[15px] text-light-on-accent-orange mt-1">
                   {cookbook.keyComponentNote}
                 </p>
               </div>
@@ -402,7 +402,7 @@ export function CookbookGuideView({
                               chapter: step.chapter,
                             })
                           }
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-light-surface-butter border border-light-primary hover:bg-light-accent-orange font-label text-xs font-semibold text-light-on-surface-butter transition-colors duration-150 cursor-pointer"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-light-surface-butter border border-light-primary hover:bg-light-accent-orange hover:text-light-on-accent-orange font-label text-xs font-semibold text-light-on-surface-butter transition-colors duration-150 cursor-pointer"
                         >
                           <span>WATCH THIS MOMENT →</span>
                           <span className="font-mono text-xs font-medium tabular-nums">
@@ -454,7 +454,7 @@ export function CookbookGuideView({
                           chapter: step.chapter,
                         })
                       }
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-light-surface-butter border border-light-primary hover:bg-light-accent-orange font-label text-xs font-semibold text-light-on-surface-butter transition-colors duration-150 cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-light-surface-butter border border-light-primary hover:bg-light-accent-orange hover:text-light-on-accent-orange font-label text-xs font-semibold text-light-on-surface-butter transition-colors duration-150 cursor-pointer"
                     >
                       <span>WATCH THIS MOMENT →</span>
                       <span className="font-mono text-xs font-medium tabular-nums">
@@ -485,26 +485,26 @@ export function CookbookGuideView({
         <section
           id="notes"
           aria-labelledby="notes-heading"
-          className="lg:col-span-8 print-full bg-light-surface-butter border border-light-primary rounded-lg p-6 md:p-8 flex flex-col gap-6"
+          className="lg:col-span-8 print-full bg-light-accent-olive text-light-on-accent-olive border border-light-primary rounded-lg p-6 md:p-8 flex flex-col gap-6"
         >
           <div className="flex items-baseline justify-between border-b border-light-primary pb-4">
             <div>
-              <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-on-surface-butter block">
+              <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-on-accent-olive block">
                 Margin Annotations
               </span>
               <h2
                 id="notes-heading"
-                className="font-headline text-[26px] lg:text-[36px] leading-[1.16] font-semibold text-light-on-surface-butter"
+                className="font-headline text-[26px] lg:text-[36px] leading-[1.16] font-semibold text-light-on-accent-olive"
               >
                 The Chef&apos;s Note
               </h2>
             </div>
-            <span className="font-mono text-xs font-medium text-light-on-surface-butter">
+            <span className="font-mono text-xs font-medium text-light-on-accent-olive">
               Substitutions &amp; Storage
             </span>
           </div>
 
-          <blockquote className="font-headline italic text-2xl leading-[32px] text-light-on-surface-butter py-4 border-y border-light-primary">
+          <blockquote className="font-headline italic text-2xl leading-[32px] text-light-on-accent-olive py-4 border-y border-light-on-accent-olive/40">
             {cookbook.chefQuote}
           </blockquote>
 
@@ -512,7 +512,7 @@ export function CookbookGuideView({
             {cookbook.chefNotes.map((note) => (
               <div
                 key={note.label}
-                className={`border border-light-primary rounded-sm p-4 flex flex-col gap-1 ${
+                className={`border border-light-outline-variant rounded-sm p-4 flex flex-col gap-1 ${
                   note.tone === 'pink'
                     ? 'bg-light-accent-pink text-light-on-accent-pink'
                     : 'bg-light-surface text-light-on-surface'
