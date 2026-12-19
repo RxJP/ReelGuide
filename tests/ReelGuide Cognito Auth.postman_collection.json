@@ -1,0 +1,129 @@
+{
+  "info": {
+    "_postman_id": "e79e8bef-2f77-46ac-a056-a83ccaa38057",
+    "name": "ReelGuide Cognito Signup",
+    "description": "Manual Cognito email sign-up flow used by the ReelGuide frontend. Requests go directly to Amazon Cognito and require public sign-up to be enabled on the user pool.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 · Sign up",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-amz-json-1.1" },
+          { "key": "X-Amz-Target", "value": "AWSCognitoIdentityProviderService.SignUp" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ClientId\": \"{{clientId}}\",\n  \"Username\": \"{{email}}\",\n  \"Password\": \"{{password}}\",\n  \"UserAttributes\": [\n    { \"Name\": \"email\", \"Value\": \"{{email}}\" },\n    { \"Name\": \"name\", \"Value\": \"{{fullName}}\" }\n  ]\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{cognitoUrl}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cognito accepted the sign-up request', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test('Cognito returned a user sub and code destination', () => { pm.expect(data.UserSub).to.be.a('string'); pm.expect(data.CodeDeliveryDetails.Destination).to.be.a('string'); });",
+              "pm.environment.set('userSub', data.UserSub);",
+              "pm.environment.set('codeDestination', data.CodeDeliveryDetails.Destination);"
+            ]
+          }
+        }
+      ],
+      "description": "Uses the same email, full name, and password fields as the frontend. Cognito sends a verification code to the email address."
+    },
+    {
+      "name": "02 · Confirm email code",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-amz-json-1.1" },
+          { "key": "X-Amz-Target", "value": "AWSCognitoIdentityProviderService.ConfirmSignUp" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ClientId\": \"{{clientId}}\",\n  \"Username\": \"{{email}}\",\n  \"ConfirmationCode\": \"{{confirmationCode}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{cognitoUrl}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cognito confirmed the account', () => pm.response.to.have.status(200));",
+              "pm.test('Confirmation response is valid JSON', () => pm.expect(pm.response.json()).to.be.an('object'));"
+            ]
+          }
+        }
+      ],
+      "description": "Paste the code from the confirmation email into the environment variable confirmationCode before sending."
+    },
+    {
+      "name": "03 · Resend confirmation code",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-amz-json-1.1" },
+          { "key": "X-Amz-Target", "value": "AWSCognitoIdentityProviderService.ResendConfirmationCode" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ClientId\": \"{{clientId}}\",\n  \"Username\": \"{{email}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{cognitoUrl}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cognito resent the confirmation code', () => pm.response.to.have.status(200));",
+              "pm.environment.set('codeDestination', pm.response.json().CodeDeliveryDetails.Destination);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Sign in after confirmation",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-amz-json-1.1" },
+          { "key": "X-Amz-Target", "value": "AWSCognitoIdentityProviderService.InitiateAuth" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"AuthFlow\": \"USER_PASSWORD_AUTH\",\n  \"ClientId\": \"{{clientId}}\",\n  \"AuthParameters\": {\n    \"USERNAME\": \"{{email}}\",\n    \"PASSWORD\": \"{{password}}\"\n  }\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{cognitoUrl}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cognito sign-in succeeds', () => pm.response.to.have.status(200));",
+              "const result = pm.response.json().AuthenticationResult;",
+              "pm.test('Cognito returned tokens', () => { pm.expect(result.IdToken).to.be.a('string'); pm.expect(result.AccessToken).to.be.a('string'); });"
+            ]
+          }
+        }
+      ],
+      "description": "Send after email confirmation. This uses the USER_PASSWORD_AUTH flow enabled for the ReelGuide SPA client."
+    }
+  ]
+}
