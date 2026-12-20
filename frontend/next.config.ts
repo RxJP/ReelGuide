@@ -57,7 +57,6 @@ const nextConfig: NextConfig = {
       ...buildLocalImagePatterns(),
     ],
   },
-  output: 'standalone',
   transpilePackages: ['motion'],
 };
 

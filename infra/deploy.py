@@ -30,15 +30,19 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from config import (  # noqa: E402
+    AMPLIFY_FRAMEWORK,
+    AMPLIFY_BRANCH,
     DeployConfig,
     build_config,
     delete_state,
     initial_state,
     load_state,
+    merge_persisted_frontend_origin,
     resolve_account_id,
     save_state,
 )
 from modules import (  # noqa: E402
+    amplify,
     apigateway,
     cognito,
     dynamodb,
@@ -121,6 +125,7 @@ def make_clients(
             "stepfunctions", region_name=config.region
         ),
         "apigatewayv2": session.client("apigatewayv2", region_name=config.region),
+        "amplify": session.client("amplify", region_name=config.region),
     }
 
 
@@ -141,6 +146,11 @@ def print_plan(config: DeployConfig, state: dict[str, Any] | None) -> None:
     print(f"  ECR repository:    {config.ecr_repository_name}")
     print(f"  Step Functions:    {config.state_machine_name}")
     print(f"  HTTP API:          {config.http_api_name} ($default stage, AWS_PROXY)")
+    print(
+        f"  Amplify Hosting:   {config.amplify_app_name} "
+        f"(managed by infra/deploy_frontend.py; branch {AMPLIFY_BRANCH}, "
+        f"{AMPLIFY_FRAMEWORK})"
+    )
     print("  Lambda functions:")
     for key in ("api", "transcribe", "plan", "extract", "generate", "finalize", "fail"):
         package = "container image" if key == "extract" else "zip bundle"
@@ -194,6 +204,8 @@ def print_plan(config: DeployConfig, state: dict[str, Any] | None) -> None:
             print(f"  Assets base URL: {outputs['assetsBaseUrl']}")
         if outputs.get("userPoolId"):
             print(f"  Cognito pool:    {outputs['userPoolId']}")
+        if outputs.get("frontendUrl"):
+            print(f"  Frontend URL:    {outputs['frontendUrl']}")
 
 
 def _validate_local_files(config: DeployConfig) -> None:
@@ -253,6 +265,12 @@ def build_outputs(config: DeployConfig, state: dict[str, Any]) -> dict[str, Any]
         "frontendEnv": frontend_env,
         "frontendEnvSnippet": snippet,
     }
+    amp = resources.get("amplify") or {}
+    if amp:
+        outputs["amplifyAppId"] = str(amp.get("app_id", ""))
+        outputs["amplifyBranch"] = str(amp.get("branch_name", ""))
+        outputs["amplifyDefaultDomain"] = str(amp.get("default_domain", ""))
+        outputs["frontendUrl"] = str(amp.get("frontend_url", ""))
     return outputs
 
 
@@ -268,6 +286,10 @@ def print_outputs(outputs: dict[str, Any]) -> None:
         "userPoolClientId",
         "guidesTable",
         "stateMachineArn",
+        "frontendUrl",
+        "amplifyAppId",
+        "amplifyBranch",
+        "amplifyDefaultDomain",
     ):
         value = outputs.get(key)
         if value:
@@ -283,6 +305,7 @@ def print_outputs(outputs: dict[str, Any]) -> None:
 def apply_command(args: argparse.Namespace) -> int:
     config = make_config(args, require_account=True)
     state = load_state(config) or initial_state(config)
+    config = merge_persisted_frontend_origin(config, state)
     resources = state.setdefault("resources", {})
     state.setdefault("outputs", {})
     print_plan(config, state)
@@ -412,9 +435,10 @@ def apply_command(args: argparse.Namespace) -> int:
     print_outputs(outputs)
     print(f"\nState saved to {config.state_file} (gitignored).")
     print(
-        "Next: set the frontend env values above, run the frontend build, and "
-        "use `python3 infra/smoke_test.py --stage "
-        f"{config.stage}` for a live check."
+        "Next: deploy the frontend with "
+        f"`python3 infra/deploy_frontend.py deploy --stage {config.stage} --yes`, "
+        "or set the env values above for local use. Use `python3 infra/smoke_test.py "
+        f"--stage {config.stage}` for a live API check."
     )
     return 0
 
@@ -422,6 +446,7 @@ def apply_command(args: argparse.Namespace) -> int:
 def destroy_command(args: argparse.Namespace) -> int:
     config = make_config(args, require_account=True)
     state = load_state(config)
+    config = merge_persisted_frontend_origin(config, state)
     print_plan(config, state)
 
     expected = config.stage
@@ -460,6 +485,15 @@ def destroy_command(args: argparse.Namespace) -> int:
             errors.append(f"{label}: {exc}")
             print(f"  ERROR: {exc}", file=sys.stderr, flush=True)
 
+    step(
+        "Amplify Hosting app",
+        lambda: amplify.delete_app(
+            clients["amplify"],
+            config,
+            app_id=(resources.get("amplify") or {}).get("app_id"),
+            log=log,
+        ),
+    )
     step(
         "API Gateway HTTP API",
         lambda: apigateway.delete_http_api(
@@ -523,6 +557,7 @@ def destroy_command(args: argparse.Namespace) -> int:
 def status_command(args: argparse.Namespace) -> int:
     config = make_config(args, require_account=False)
     state = load_state(config)
+    config = merge_persisted_frontend_origin(config, state)
     print_plan(config, state)
     if state is None:
         print(f"\nNo state file at {config.state_file}; stage is not deployed.")
@@ -607,6 +642,32 @@ def status_command(args: argparse.Namespace) -> int:
             )
         except Exception as exc:
             print(f"  HTTP API: not available ({client_error_code(exc)})")
+
+    amplify_id = (resources.get("amplify") or {}).get("app_id")
+    if amplify_id:
+        try:
+            app = clients["amplify"].get_app(appId=amplify_id)["app"]
+            branch_name = (
+                (resources.get("amplify") or {}).get("branch_name") or AMPLIFY_BRANCH
+            )
+            branch = clients["amplify"].get_branch(
+                appId=amplify_id, branchName=branch_name
+            )["branch"]
+            jobs = clients["amplify"].list_jobs(
+                appId=amplify_id, branchName=branch_name, maxResults=1
+            ).get("jobSummaries") or []
+            latest = jobs[0] if jobs else {}
+            print(
+                f"  Amplify app: present ({app.get('name')}, id={amplify_id}, "
+                f"branch={branch_name}, stage={branch.get('stage')})"
+            )
+            if latest:
+                print(
+                    f"    latest job: {latest.get('jobId')} "
+                    f"{latest.get('jobType')} {latest.get('status')}"
+                )
+        except Exception as exc:
+            print(f"  Amplify app: not available ({client_error_code(exc)})")
     return 0
 
 
@@ -691,6 +752,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "plan":
             config = make_config(args, require_account=False)
             state = load_state(config)
+            config = merge_persisted_frontend_origin(config, state)
             print_plan(config, state)
             print("\nPlan only: no AWS resources will be created or changed.")
             return 0

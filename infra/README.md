@@ -6,6 +6,7 @@ Idempotent, boto3-only deployment scripts for the AWS stack. No SAM/CDK/Terrafor
 infra/
 ├── config.py              # stage/region/account config, naming, state helpers
 ├── deploy.py              # plan / apply / status / destroy
+├── deploy_frontend.py     # Amplify Hosting deploy / status / delete
 ├── smoke_test.py          # read-only live API smoke checks
 ├── requirements.txt       # boto3 / botocore
 ├── modules/
@@ -13,6 +14,7 @@ infra/
 │   ├── s3.py              # private raw/assets buckets, CORS, placeholders
 │   ├── dynamodb.py        # guides table + 2 GSIs
 │   ├── cognito.py         # user pool + SPA app client (no secret)
+│   ├── amplify.py         # Amplify Hosting app/branch, release jobs, delete
 │   ├── lambda_build.py    # esbuild bundles + deterministic zips + ECR image
 │   ├── lambdas.py         # Lambda function create/update/delete
 │   ├── stepfunctions.py   # ASL rendering + state machine
@@ -42,6 +44,7 @@ All resources are stage-prefixed (`reelguide-<stage>-...`), tagged
 | Lambda (zip) | `reelguide-<stage>-api`, `-transcribe`, `-plan-moments`, `-generate`, `-finalize`, `-fail` |
 | Lambda (image) | `reelguide-<stage>-extract-frames` — FFmpeg/ffprobe container image |
 | API Gateway | HTTP API `reelguide-<stage>-api` with `$default` auto-deploy stage and `$default` route → API Lambda |
+| Amplify Hosting | `reelguide-<stage>-web` app (`WEB_COMPUTE`, Git-connected `RxJP/ReelGuide`), branch `main` stage `PRODUCTION`, framework `Next.js - SSR`, build env from state outputs; public URL `https://main.<app-id>.amplifyapp.com` |
 | CloudWatch Logs | `/aws/lambda/<function>` for 7 functions + `/aws/vendedlogs/states/reelguide-<stage>-pipeline` |
 | IAM | `reelguide-<stage>-api-role`, `-pipeline-role`, `-sfn-role` with inline least-privilege policies |
 
@@ -93,6 +96,17 @@ python3 infra/deploy.py apply --stage dev --yes
 # Show stored state + live read-only resource checks
 python3 infra/deploy.py status --stage dev
 
+# Deploy/update the Amplify Hosting frontend (requires prior backend apply)
+# Export AMPLIFY_GITHUB_TOKEN first when the app does not exist yet.
+python3 infra/deploy_frontend.py deploy --stage dev --yes
+
+# Apply CORS with the persisted Amplify origin (automatic after frontend deploy)
+python3 infra/deploy.py apply --stage dev --yes
+
+# Frontend status / delete (Amplify app only)
+python3 infra/deploy_frontend.py status --stage dev
+python3 infra/deploy_frontend.py delete --stage dev --confirm-stage dev
+
 # Destroy everything for the stage (requires explicit typed confirmation)
 python3 infra/deploy.py destroy --stage dev
 # Non-interactive explicit confirmation:
@@ -107,8 +121,8 @@ exists in ECR. State is written atomically after each resource group to
 an apply fails partway, fix the issue and re-run; partial progress is reused.
 
 `destroy` deletes in reverse dependency order and keeps the state file if any
-step fails so the command can be re-run. It removes the buckets, table, pool,
-log groups, and IAM roles.
+step fails so the command can be re-run. It removes the Amplify app (if
+present), buckets, table, pool, log groups, and IAM roles.
 
 ### Options
 
@@ -121,7 +135,11 @@ log groups, and IAM roles.
 | `--yes` | `apply` | Explicitly confirm creating/updating resources |
 | `--skip-extract-image` | `apply` | Do not build/push if the image tag is not already in ECR (fails instead) |
 | `--rebuild-extract` | `apply` | Force a Docker build + ECR push of the extract image |
-| `--confirm-stage NAME` | `destroy` | Non-interactive explicit confirmation; must exactly equal `--stage` |
+| `--confirm-stage NAME` | `destroy`, `delete` | Non-interactive explicit confirmation; must exactly equal `--stage` |
+| `--yes` | `deploy_frontend.py deploy` | Confirm creating/updating Amplify resources and starting a release build |
+| `--no-build` | `deploy_frontend.py deploy` | Create/update app and branch only; skip the release job |
+| `--job-timeout SECONDS` | `deploy_frontend.py deploy` | Wait timeout for the release job (default `AMPLIFY_JOB_TIMEOUT_SECONDS` or 1800) |
+| `--poll-interval SECONDS` | `deploy_frontend.py deploy` | Poll interval for job status (default `AMPLIFY_JOB_POLL_SECONDS` or 10) |
 
 ## Environment configuration
 
@@ -132,7 +150,10 @@ log groups, and IAM roles.
 | `REELGUIDE_STAGE` | `dev` | Default stage |
 | `AWS_REGION` / `AWS_DEFAULT_REGION` | `us-east-1` | Default region |
 | `AWS_ACCOUNT_ID` | STS caller identity | Account id override |
-| `FRONTEND_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated SPA origins for API Gateway/S3 CORS |
+| `FRONTEND_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated SPA origins for API Gateway/S3/Lambda CORS; merged with the persisted Amplify frontend URL from state (persisted origin is never dropped) |
+| `AMPLIFY_GITHUB_TOKEN` | — | GitHub PAT used only when `deploy_frontend.py deploy` creates the Amplify app (read from env, never written to state/logs) |
+| `AMPLIFY_JOB_TIMEOUT_SECONDS` | `1800` | Max wait for an Amplify `RELEASE` job |
+| `AMPLIFY_JOB_POLL_SECONDS` | `10` | Amplify job status poll interval |
 | `BEDROCK_PLAN_MODEL_ID` | `qwen.qwen3-coder-next` | Bedrock Mantle model for planning pass |
 | `BEDROCK_VISION_MODEL_ID` | `qwen.qwen3-vl-235b-a22b-instruct` | Bedrock Mantle multimodal model for generation pass |
 | `BEDROCK_MAX_TOKENS` | `2500` | Max output tokens per Bedrock call |
@@ -183,6 +204,33 @@ then run the frontend with `npm --prefix frontend run build` /
 `npm --prefix frontend run start`. The frontend auto-enables Cognito when both
 Cognito IDs are present; local mode (`./scripts/dev.sh`) remains unchanged.
 
+### Amplify Hosting frontend
+
+`deploy_frontend.py deploy` manages the Git-connected Amplify app using the
+classic `amplify` API (`WEB_COMPUTE`, framework `Next.js - SSR`, branch `main`
+stage `PRODUCTION`, monorepo root `frontend`). It reads the six `NEXT_PUBLIC_*`
+variables from `state.outputs.frontendEnv`, sets them plus
+`AMPLIFY_MONOREPO_APP_ROOT=frontend` on the branch, triggers a `RELEASE` job,
+polls it until `SUCCEED`, and persists app/branch/domain/URL under
+`resources.amplify` and in outputs (`amplifyAppId`, `amplifyBranch`,
+`amplifyDefaultDomain`, `frontendUrl`). The repository builds from the root
+`amplify.yml`; manual zip deployments are static-only and not used for Next.js
+SSR.
+
+- `AMPLIFY_GITHUB_TOKEN` must be set in the environment only when creating a
+  new app. A fine-grained PAT scoped to `RxJP/ReelGuide` with Contents read,
+  Metadata read, Webhooks read/write, and Administration read is recommended.
+  The token is passed as `access_token` to Amplify and is never stored in
+  state, logs, or git.
+- Future `deploy.py apply` runs automatically merge the persisted
+  `resources.amplify.frontend_url` into `frontend_origins`, updating API
+  Gateway CORS, the API Lambda `CORS_ORIGINS`, and both S3 bucket CORS rules.
+- `deploy_frontend.py delete --stage <stage> --confirm-stage <stage>` deletes
+  the Amplify app and clears its state entry; re-run `deploy.py apply` to drop
+  the old origin from CORS. A full `deploy.py destroy` also deletes the Amplify
+  app.
+- Amplify Hosting incurs charges while the app exists.
+
 ## Smoke test
 
 `infra/smoke_test.py` is read-only except for the optional temporary Cognito
@@ -221,7 +269,10 @@ It never creates or deletes guides and performs no S3 uploads.
   fall back to the deterministic planner/generator.
 - **Private assets:** the assets bucket stays private. Pipeline records store
   direct S3 object URLs and the API returns short-lived presigned S3 GET URLs.
-  Frontend hosting will use AWS Amplify Hosting.
+- **Amplify Hosting:** `deploy_frontend.py deploy` requires `--yes` and starts a
+  build job; Amplify hosting incurs charges while the app exists. Delete it
+  with `deploy_frontend.py delete --stage <stage> --confirm-stage <stage>` or
+  `deploy.py destroy`. `AMPLIFY_GITHUB_TOKEN` is only needed for app creation.
 - **State file:** `infra/.state.<stage>.json` and `infra/.build/` are
   gitignored. State contains account resource IDs (not secrets); do not commit
   it.

@@ -6,7 +6,7 @@ import json
 import os
 import re
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
@@ -46,6 +46,12 @@ LAMBDA_ENTRY_FILES = {
     "fail": "src/aws/lambda/fail.ts",
 }
 PLACEHOLDER_FILES = ("cookbook.jpg", "leetcode.jpg")
+
+AMPLIFY_REPOSITORY_URL = "https://github.com/RxJP/ReelGuide"
+AMPLIFY_BRANCH = "main"
+AMPLIFY_FRAMEWORK = "Next.js - SSR"
+AMPLIFY_APP_ROOT = "frontend"
+AMPLIFY_TOKEN_ENV = "AMPLIFY_GITHUB_TOKEN"
 
 
 def utc_now_iso() -> str:
@@ -106,6 +112,7 @@ class DeployConfig:
     api_role_name: str = ""
     pipeline_role_name: str = ""
     sfn_role_name: str = ""
+    amplify_app_name: str = ""
     lambda_names: dict[str, str] = field(default_factory=dict)
 
     # Runtime settings
@@ -146,6 +153,7 @@ class DeployConfig:
         object.__setattr__(self, "api_role_name", f"{prefix}-api-role")
         object.__setattr__(self, "pipeline_role_name", f"{prefix}-pipeline-role")
         object.__setattr__(self, "sfn_role_name", f"{prefix}-sfn-role")
+        object.__setattr__(self, "amplify_app_name", f"{prefix}-web")
         object.__setattr__(self, "lambda_names", lambda_names)
 
         # Basic safety checks for generated AWS names.
@@ -418,3 +426,33 @@ def delete_state(config: DeployConfig) -> None:
         config.state_file.unlink()
     except FileNotFoundError:
         pass
+
+
+def merge_persisted_frontend_origin(
+    config: DeployConfig, state: Mapping[str, Any] | None
+) -> DeployConfig:
+    """Adds the persisted Amplify frontend origin to the CORS allow-list.
+
+    The Amplify URL lives in `resources.amplify.frontend_url` (and is mirrored
+    to `outputs.frontendUrl`). Merging it here keeps future backend applies from
+    dropping the production origin even when FRONTEND_ORIGINS is not set.
+    """
+    if not state:
+        return config
+    candidates: list[str] = []
+    amplify = (state.get("resources") or {}).get("amplify") or {}
+    if isinstance(amplify, dict) and amplify.get("frontend_url"):
+        candidates.append(str(amplify["frontend_url"]))
+    outputs = state.get("outputs") or {}
+    if isinstance(outputs, dict) and outputs.get("frontendUrl"):
+        candidates.append(str(outputs["frontendUrl"]))
+    merged = list(config.frontend_origins)
+    for raw in candidates:
+        origin = raw.strip().rstrip("/")
+        if not origin.startswith(("http://", "https://")):
+            continue
+        if origin not in merged:
+            merged.append(origin)
+    if tuple(merged) == config.frontend_origins:
+        return config
+    return replace(config, frontend_origins=tuple(merged))

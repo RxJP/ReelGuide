@@ -111,13 +111,20 @@ python3 infra/deploy.py apply --stage dev --yes
 # Read-only status / live resource checks
 python3 infra/deploy.py status --stage dev
 
-# Delete all stage resources (requires typed stage confirmation)
+# Deploy/update the frontend with AWS Amplify Hosting (requires backend apply;
+# export AMPLIFY_GITHUB_TOKEN when creating the Amplify app for the first time)
+python3 infra/deploy_frontend.py deploy --stage dev --yes
+
+# Re-apply CORS with the persisted Amplify frontend origin
+python3 infra/deploy.py apply --stage dev --yes
+
+# Delete all stage resources (including the Amplify app; typed confirmation required)
 python3 infra/deploy.py destroy --stage dev
 ```
 
 Common options: `--stage`, `--region`, `--account-id`, `--profile`. `apply` also supports `--rebuild-extract` and `--skip-extract-image`.
 
-After `apply`, the command prints a ready-to-paste frontend environment snippet (`NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_ASSETS_BASE_URL`, `NEXT_PUBLIC_COGNITO_USER_POOL_ID`, `NEXT_PUBLIC_COGNITO_CLIENT_ID`, `NEXT_PUBLIC_COGNITO_REGION`, `NEXT_PUBLIC_AUTH_MODE=cognito`) and saves outputs in `infra/.state.<stage>.json` (gitignored). Add those values to `frontend/.env.local`, then rebuild/start the frontend:
+After `apply`, the command prints a ready-to-paste frontend environment snippet (`NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_ASSETS_BASE_URL`, `NEXT_PUBLIC_COGNITO_USER_POOL_ID`, `NEXT_PUBLIC_COGNITO_CLIENT_ID`, `NEXT_PUBLIC_COGNITO_REGION`, `NEXT_PUBLIC_AUTH_MODE=cognito`) and saves outputs in `infra/.state.<stage>.json` (gitignored). For AWS hosting, `infra/deploy_frontend.py deploy --stage dev --yes` builds the frontend from the Git-connected repo via the root `amplify.yml` (Next.js SSR, `WEB_COMPUTE`) using those values, records `frontendUrl`/`amplifyAppId` in state, and the next `infra/deploy.py apply` automatically includes that origin in API/Lambda/S3 CORS. For local production testing, add those values to `frontend/.env.local`, then rebuild/start the frontend:
 
 ```bash
 npm --prefix frontend run build
@@ -141,6 +148,7 @@ Notes for AWS mode:
 - `TRANSCRIBE_PROVIDER` defaults to `aws` (live-verified in `us-east-1`); set `TRANSCRIBE_PROVIDER=fixture` for deterministic offline transcripts without Transcribe charges. If a Transcribe job fails, the transcriber falls back to the deterministic fixture transcript at runtime.
 - Bedrock planning + vision generation use the Amazon Bedrock Mantle OpenAI-compatible Chat Completions endpoint with SigV4 (existing pipeline role, no API keys stored). Default models are `qwen.qwen3-coder-next` (planning) and `qwen.qwen3-vl-235b-a22b-instruct` (vision). If calls fail, the pipeline falls back to deterministic planning/generation.
 - Assets are delivered from the private S3 assets bucket: pipeline records store direct S3 URLs and the API returns short-lived presigned GET URLs. `NEXT_PUBLIC_ASSETS_BASE_URL` is set to the assets bucket REST URL.
+- The frontend is hosted on AWS Amplify Hosting (`https://main.<amplify-app-id>.amplifyapp.com`) and its origin is persisted in state and auto-merged into CORS on every backend apply. Manual zip deployments are static-only and are not used for Next.js SSR.
 - The extract-frames Lambda uses a container image with static `ffmpeg`/`ffprobe` binaries (~293 MB combined), so the first `apply` requires Docker and takes longer.
 - See `infra/README.md` for all resources, environment variables, packaging details, outputs, cost notes, and safety behavior.
 

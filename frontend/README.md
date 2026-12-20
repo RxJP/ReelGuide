@@ -27,7 +27,7 @@ npm run dev
 ## Scripts
 
 - `npm run dev` — Next.js dev server
-- `npm run build` — production build (`output: 'standalone'`)
+- `npm run build` — production build (standard `.next` output for Amplify `WEB_COMPUTE`)
 - `npm run lint` — ESLint
 - `npm start` — serve the production build
 
@@ -53,8 +53,29 @@ npm run dev
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:3001` | Backend API origin |
-| `NEXT_PUBLIC_DEV_AUTH_TOKEN` | `dev-user` | Local bearer token |
-| `NEXT_PUBLIC_COGNITO_USER_POOL_ID` | — | Reserved for AWS deployment |
-| `NEXT_PUBLIC_COGNITO_CLIENT_ID` | — | Reserved for AWS deployment |
+| `NEXT_PUBLIC_ASSETS_BASE_URL` | — | Private S3 assets bucket REST URL used to render frames/video via presigned URLs |
+| `NEXT_PUBLIC_DEV_AUTH_TOKEN` | `dev-user` | Local bearer token (local auth mode only) |
+| `NEXT_PUBLIC_COGNITO_USER_POOL_ID` | — | Cognito user pool ID (enables Cognito when paired with the client ID) |
+| `NEXT_PUBLIC_COGNITO_CLIENT_ID` | — | Cognito SPA app client ID (no secret) |
+| `NEXT_PUBLIC_COGNITO_REGION` | region prefix of pool ID | Cognito region (e.g. `us-east-1`) |
+| `NEXT_PUBLIC_AUTH_MODE` | auto | `local` or `cognito`; auto-enables Cognito when both Cognito IDs are set |
+
+`NEXT_PUBLIC_*` values are inlined at build time. For deployed builds set them in the Amplify branch environment variables; `frontend/.env.local` is gitignored and local-only.
+
+## AWS Amplify Hosting deployment
+
+The production frontend is hosted by AWS Amplify Hosting using the classic `amplify` API (`WEB_COMPUTE` platform, Git-connected to `RxJP/ReelGuide`, branch `main`). Next.js SSR cannot use Amplify's manual zip/drag-and-drop deployment; Amplify builds from Git using the root `amplify.yml`:
+
+- `appRoot: frontend`, with `AMPLIFY_MONOREPO_APP_ROOT=frontend` set on the app/branch.
+- `npm ci` → `npm run build`, artifacts from `frontend/.next`.
+- Six `NEXT_PUBLIC_*` build variables from `infra/.state.<stage>.json` (`outputs.frontendEnv`).
+
+Deploy/update after `python3 infra/deploy.py apply --stage dev --yes`:
+
+```bash
+python3 infra/deploy_frontend.py deploy --stage dev --yes
+```
+
+The script creates/updates the app and branch, starts a `RELEASE` job, polls until completion, records the app ID/branch/default domain/frontend URL in state, and you then re-run `infra/deploy.py apply` so the Amplify origin is included in API Gateway, Lambda, and S3 CORS (persisted automatically on future applies). See `infra/README.md` for details, status/delete commands, and the `AMPLIFY_GITHUB_TOKEN` requirement for first-time app creation.
 
 Sample clips for the upload presets live in `public/samples/` and are generated from the backend placeholder images with FFmpeg.
