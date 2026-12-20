@@ -10,14 +10,13 @@ infra/
 ├── requirements.txt       # boto3 / botocore
 ├── modules/
 │   ├── iam.py             # API Lambda, pipeline Lambda, Step Functions roles
-│   ├── s3.py              # private raw/assets buckets, CORS, OAC bucket policy
+│   ├── s3.py              # private raw/assets buckets, CORS, placeholders
 │   ├── dynamodb.py        # guides table + 2 GSIs
 │   ├── cognito.py         # user pool + SPA app client (no secret)
 │   ├── lambda_build.py    # esbuild bundles + deterministic zips + ECR image
 │   ├── lambdas.py         # Lambda function create/update/delete
 │   ├── stepfunctions.py   # ASL rendering + state machine
 │   ├── apigateway.py      # HTTP API ($default, AWS_PROXY, CORS, permission)
-│   ├── cloudfront.py      # CloudFront distribution + OAC
 │   ├── logs.py            # CloudWatch log groups + retention
 │   ├── ecr.py             # extract-frames container repository
 │   └── common.py          # shared helpers
@@ -35,10 +34,9 @@ All resources are stage-prefixed (`reelguide-<stage>-...`), tagged
 | Resource | Name(s) / notes |
 | --- | --- |
 | S3 raw bucket | `reelguide-<stage>-raw-<account>` — private, SSE-S3, CORS for presigned browser PUTs |
-| S3 assets bucket | `reelguide-<stage>-assets-<account>` — private, SSE-S3; normally readable through CloudFront OAC, with API-signed presigned GET fallback when CloudFront is unavailable |
+| S3 assets bucket | `reelguide-<stage>-assets-<account>` — private, SSE-S3; objects served via short-lived API-signed presigned GET URLs |
 | DynamoDB table | `reelguide-<stage>-guides` — PK `id`; GSIs `ownerId-createdAt-index`, `isPublic-createdAt-index` (`isPublic` stored as `"true"`/`"false"` string keys; API still exposes boolean) |
-| Cognito | user pool `reelguide-<stage>-users`, SPA client `reelguide-<stage>-spa` (no secret; SRP + password + refresh flows) |
-| CloudFront | distribution + origin access control `reelguide-<stage>-assets-oac`; serves assets bucket via HTTPS. If AWS blocks CloudFront until the account is verified, `apply` continues with presigned S3 asset URLs and retries CloudFront on later applies |
+| Cognito | user pool `reelguide-<stage>-users`, SPA client `reelguide-<stage>-spa` (no secret; public self-signup with email verification, SRP + password + refresh flows) |
 | ECR | `reelguide-<stage>-extract` — stores FFmpeg Lambda container images |
 | Step Functions | `reelguide-<stage>-pipeline` — two-phase pipeline + `MarkFailed` catch path |
 | Lambda (zip) | `reelguide-<stage>-api`, `-transcribe`, `-plan-moments`, `-generate`, `-finalize`, `-fail` |
@@ -70,7 +68,7 @@ the guide failed; retry restarts a fresh execution from `transcribing`.
   and FFmpeg available locally for local dev/tests (`ffmpeg`, `ffprobe`)
 - Docker (only when `apply` needs to build/push the extract container image)
 - AWS credentials with permissions to manage IAM, S3, DynamoDB, Cognito, ECR,
-  CloudFront, Lambda, Step Functions, API Gateway, CloudWatch Logs, and STS.
+  Lambda, Step Functions, API Gateway, CloudWatch Logs, and STS.
   Use `--profile` or standard AWS env/profile configuration.
 - A region where your chosen Bedrock Mantle models are available (default
   region `us-east-1`; defaults `qwen.qwen3-coder-next` for planning and
@@ -109,10 +107,8 @@ exists in ECR. State is written atomically after each resource group to
 an apply fails partway, fix the issue and re-run; partial progress is reused.
 
 `destroy` deletes in reverse dependency order and keeps the state file if any
-step fails so the command can be re-run. It removes the CloudFront distribution
-(disabling it first), then buckets, table, pool, log groups, and IAM roles.
-CloudFront disable/delete and initial distribution deploys can take several
-minutes.
+step fails so the command can be re-run. It removes the buckets, table, pool,
+log groups, and IAM roles.
 
 ### Options
 
@@ -175,7 +171,7 @@ frontend env snippet are printed:
 
 ```text
 NEXT_PUBLIC_API_BASE_URL="https://<api-id>.execute-api.<region>.amazonaws.com"
-NEXT_PUBLIC_ASSETS_BASE_URL="https://<cloudfront-domain> (or the S3 REST URL in fallback mode)"
+NEXT_PUBLIC_ASSETS_BASE_URL="https://<assets-bucket>.s3.<region>.amazonaws.com"
 NEXT_PUBLIC_COGNITO_USER_POOL_ID="<region>_XXXXXXXXX"
 NEXT_PUBLIC_COGNITO_CLIENT_ID="<spa-client-id>"
 NEXT_PUBLIC_COGNITO_REGION="<region>"
@@ -209,8 +205,8 @@ It never creates or deletes guides and performs no S3 uploads.
 
 - **No automatic deployment:** `apply` requires `--yes`; `destroy` requires a
   typed stage confirmation (`--confirm-stage` for non-interactive use).
-- **Dev caps:** on-demand DynamoDB, 14-day log retention, `PriceClass_100`
-  CloudFront, capped frames/moments/tokens, private buckets.
+- **Dev caps:** on-demand DynamoDB, 14-day log retention, capped
+  frames/moments/tokens, private buckets.
 - **Transcribe:** default `TRANSCRIBE_PROVIDER=aws` invokes Amazon Transcribe
   per guide; set `TRANSCRIBE_PROVIDER=fixture` to avoid Transcribe charges or
   when the account lacks access (runtime job failures still fall back to the
@@ -223,12 +219,9 @@ It never creates or deletes guides and performs no S3 uploads.
   `ValidationException: Operation not allowed` only affects the classic
   endpoint; Mantle remains available for the configured models. Runtime errors
   fall back to the deterministic planner/generator.
-- **CloudFront/private assets:** when CloudFront is available, the setup uses
-  public CloudFront URLs with an OAC-protected private S3 origin. If the AWS
-  account is not yet verified for CloudFront, `apply` falls back to API-signed
-  short-lived presigned S3 GET URLs (bucket remains private) and retries
-  CloudFront on later applies. For private guides in production, add CloudFront
-  signed URLs/cookies.
+- **Private assets:** the assets bucket stays private. Pipeline records store
+  direct S3 object URLs and the API returns short-lived presigned S3 GET URLs.
+  Frontend hosting will use AWS Amplify Hosting.
 - **State file:** `infra/.state.<stage>.json` and `infra/.build/` are
   gitignored. State contains account resource IDs (not secrets); do not commit
   it.

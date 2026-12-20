@@ -1,13 +1,12 @@
 """S3 raw/asset bucket provisioning and cleanup."""
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
 from config import DeployConfig, PLACEHOLDER_FILES
 
-from .common import LogFn, chunks, client_error_code, emit, is_not_found
+from .common import LogFn, chunks, client_error_code, emit
 
 
 def _is_missing_bucket_error(exc: Exception) -> bool:
@@ -58,7 +57,7 @@ def _configure_bucket(
     cors_rules: list[dict[str, Any]],
     log: LogFn | None,
 ) -> None:
-    # Block all public access; CloudFront OAC is the only public read path.
+    # Block all public access; private objects are served via API-signed URLs.
     s3_client.put_public_access_block(
         Bucket=bucket,
         PublicAccessBlockConfiguration={
@@ -167,54 +166,6 @@ def upload_placeholders(
         keys.append(key)
     emit(log, f"Uploaded placeholder images to {config.assets_bucket}: {', '.join(keys)}")
     return keys
-
-
-def assets_bucket_policy(
-    config: DeployConfig, distribution_arn: str
-) -> str:
-    document = {
-        "Version": "2012-10-17",
-        "Statement": [
-            {
-                "Sid": "AllowCloudFrontServicePrincipalReadOnly",
-                "Effect": "Allow",
-                "Principal": {"Service": "cloudfront.amazonaws.com"},
-                "Action": "s3:GetObject",
-                "Resource": f"{config.assets_bucket_arn}/*",
-                "Condition": {
-                    "StringEquals": {
-                        "AWS:SourceArn": distribution_arn,
-                    }
-                },
-            }
-        ],
-    }
-    return json.dumps(document, separators=(",", ":"))
-
-
-def ensure_cloudfront_bucket_policy(
-    s3_client: Any,
-    config: DeployConfig,
-    distribution_arn: str,
-    log: LogFn | None = None,
-) -> None:
-    policy = assets_bucket_policy(config, distribution_arn)
-    try:
-        existing = s3_client.get_bucket_policy(Bucket=config.assets_bucket)
-        if existing.get("Policy") == policy:
-            emit(log, f"Bucket policy already current: {config.assets_bucket}")
-            return
-    except Exception as exc:
-        if client_error_code(exc) != "NoSuchBucketPolicy":
-            if not is_not_found(exc):
-                raise
-    s3_client.put_bucket_policy(
-        Bucket=config.assets_bucket, Policy=policy
-    )
-    emit(
-        log,
-        f"Applied CloudFront OAC bucket policy to {config.assets_bucket}",
-    )
 
 
 def _empty_bucket(s3_client: Any, bucket: str, log: LogFn | None) -> None:

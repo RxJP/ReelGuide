@@ -2,12 +2,12 @@
 
 ReelGuide turns narrated cooking and programming videos into structured editorial guides — timestamped cookbook recipes or interactive LeetCode-style walkthroughs — with video playback linked to moments in the guide.
 
-The project runs **locally with zero AWS account required** (default), and includes an optional **AWS deployment path** (Cognito, S3 + CloudFront, DynamoDB, Step Functions, Transcribe, Bedrock, and an FFmpeg Lambda container) built with boto3-only scripts.
+The project runs **locally with zero AWS account required** (default), and includes an optional **AWS deployment path** (Cognito, S3 with presigned URLs, DynamoDB, Step Functions, Transcribe, Bedrock, and an FFmpeg Lambda container) built with boto3-only scripts.
 
 ## Architecture at a glance
 
 - **Local Tier 1 (default):** Hono/TypeScript backend (`backend/`) + Next.js 15 App Router frontend (`frontend/`). Local JSON store, filesystem uploads/assets, local bearer auth, and an asynchronous two-phase pipeline with real FFmpeg frame extraction and deterministic fallbacks.
-- **AWS mode (opt-in, via `infra/`):** API Lambda behind API Gateway HTTP API, DynamoDB + GSIs, S3 raw/assets buckets fronted by CloudFront (OAC), Cognito ID-token auth, Step Functions state machine + stage Lambdas, Bedrock planning/multimodal generation, Transcribe (fixture fallback by default), and an ECR-hosted FFmpeg container Lambda.
+- **AWS mode (opt-in, via `infra/`):** API Lambda behind API Gateway HTTP API, DynamoDB + GSIs, private S3 raw/assets buckets with presigned URLs, Cognito ID-token auth, Step Functions state machine + stage Lambdas, Bedrock planning/multimodal generation, Transcribe (fixture fallback by default), and an ECR-hosted FFmpeg container Lambda.
 - **Two-phase pipeline:** transcript → planning pass selects key moments → extract frames at those moments → multimodal synthesis combining frames + transcript/context into the final guide. Status order: `uploaded → transcribing → planning → extracting_frames → generating → completed` (or `failed`, with retry).
 
 ## Prerequisites
@@ -22,7 +22,7 @@ For optional AWS deployment:
 
 - Python 3.10+ with `boto3` / `botocore` (`python3 -m pip install -r infra/requirements.txt`)
 - Docker (needed when `apply` builds/pushes the FFmpeg extract container image)
-- AWS credentials with permissions to manage IAM, S3, DynamoDB, Cognito, ECR, CloudFront, Lambda, Step Functions, API Gateway, CloudWatch Logs, and STS
+- AWS credentials with permissions to manage IAM, S3, DynamoDB, Cognito, ECR, Lambda, Step Functions, API Gateway, CloudWatch Logs, and STS
 
 ## Run locally (default)
 
@@ -140,7 +140,7 @@ Notes for AWS mode:
 
 - `TRANSCRIBE_PROVIDER` defaults to `aws` (live-verified in `us-east-1`); set `TRANSCRIBE_PROVIDER=fixture` for deterministic offline transcripts without Transcribe charges. If a Transcribe job fails, the transcriber falls back to the deterministic fixture transcript at runtime.
 - Bedrock planning + vision generation use the Amazon Bedrock Mantle OpenAI-compatible Chat Completions endpoint with SigV4 (existing pipeline role, no API keys stored). Default models are `qwen.qwen3-coder-next` (planning) and `qwen.qwen3-vl-235b-a22b-instruct` (vision). If calls fail, the pipeline falls back to deterministic planning/generation.
-- If CloudFront creation is blocked because the AWS account is not verified yet, `apply` falls back to private S3 asset delivery: pipeline records store direct S3 URLs and the API returns short-lived presigned GET URLs. Re-run `apply` after AWS verifies the account to create the CloudFront distribution and switch `NEXT_PUBLIC_ASSETS_BASE_URL` automatically.
+- Assets are delivered from the private S3 assets bucket: pipeline records store direct S3 URLs and the API returns short-lived presigned GET URLs. `NEXT_PUBLIC_ASSETS_BASE_URL` is set to the assets bucket REST URL.
 - The extract-frames Lambda uses a container image with static `ffmpeg`/`ffprobe` binaries (~293 MB combined), so the first `apply` requires Docker and takes longer.
 - See `infra/README.md` for all resources, environment variables, packaging details, outputs, cost notes, and safety behavior.
 
@@ -162,7 +162,7 @@ Notes for AWS mode:
 │   ├── deploy.py             # plan / apply / status / destroy
 │   ├── smoke_test.py         # Read-only API smoke checks
 │   ├── config.py             # Naming, config, state helpers
-│   ├── modules/              # IAM, S3, DynamoDB, Cognito, CloudFront, API Gateway, Lambda, etc.
+│   ├── modules/              # IAM, S3, DynamoDB, Cognito, API Gateway, Lambda, etc.
 │   └── lambdas/              # esbuild bundler + FFmpeg extract container Dockerfile
 └── scripts/
     └── dev.sh                # One-command local dev launcher

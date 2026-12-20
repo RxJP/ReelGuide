@@ -28,7 +28,7 @@ def api_lambda_env(
     config: DeployConfig,
     *,
     cognito: dict[str, Any],
-    cloudfront_url: str,
+    assets_base_url: str,
     state_machine_arn: str,
 ) -> dict[str, str]:
     return {
@@ -38,7 +38,7 @@ def api_lambda_env(
         "GUIDES_TABLE": config.guides_table,
         "RAW_BUCKET": config.raw_bucket,
         "ASSETS_BUCKET": config.assets_bucket,
-        "ASSETS_BASE_URL": cloudfront_url,
+        "ASSETS_BASE_URL": assets_base_url,
         "STATE_MACHINE_ARN": state_machine_arn,
         "CORS_ORIGINS": ",".join(config.frontend_origins),
         "UPLOAD_URL_TTL_SECONDS": str(config.upload_url_ttl_seconds),
@@ -50,14 +50,14 @@ def api_lambda_env(
     }
 
 
-def stage_lambda_env(config: DeployConfig, *, cloudfront_url: str) -> dict[str, str]:
+def stage_lambda_env(config: DeployConfig, *, assets_base_url: str) -> dict[str, str]:
     return {
         # Stage functions never resolve API auth; keep Cognito validation off.
         "AUTH_MODE": "local",
         "GUIDES_TABLE": config.guides_table,
         "RAW_BUCKET": config.raw_bucket,
         "ASSETS_BUCKET": config.assets_bucket,
-        "ASSETS_BASE_URL": cloudfront_url,
+        "ASSETS_BASE_URL": assets_base_url,
         "TRANSCRIBE_PROVIDER": config.transcribe_provider,
         "TRANSCRIBE_POLL_INTERVAL_MS": str(
             config.transcribe_poll_interval_ms
@@ -321,7 +321,7 @@ def ensure_lambdas(
     api_role_arn: str,
     pipeline_role_arn: str,
     cognito: dict[str, Any],
-    cloudfront_url: str,
+    assets_base_url: str,
     state_machine_arn: str,
     extract_image_uri: str,
     previous_lambdas: dict[str, Any] | None = None,
@@ -331,10 +331,10 @@ def ensure_lambdas(
     api_env = api_lambda_env(
         config,
         cognito=cognito,
-        cloudfront_url=cloudfront_url,
+        assets_base_url=assets_base_url,
         state_machine_arn=state_machine_arn,
     )
-    stage_env = stage_lambda_env(config, cloudfront_url=cloudfront_url)
+    stage_env = stage_lambda_env(config, assets_base_url=assets_base_url)
     functions: dict[str, Any] = {}
 
     for key in LAMBDA_KEYS:

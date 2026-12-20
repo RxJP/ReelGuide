@@ -40,7 +40,6 @@ from config import (  # noqa: E402
 )
 from modules import (  # noqa: E402
     apigateway,
-    cloudfront,
     cognito,
     dynamodb,
     ecr,
@@ -122,8 +121,6 @@ def make_clients(
             "stepfunctions", region_name=config.region
         ),
         "apigatewayv2": session.client("apigatewayv2", region_name=config.region),
-        # CloudFront is a global service; its API endpoint lives in us-east-1.
-        "cloudfront": session.client("cloudfront", region_name="us-east-1"),
     }
 
 
@@ -136,14 +133,12 @@ def print_plan(config: DeployConfig, state: dict[str, Any] | None) -> None:
     print()
     print("Resources (names are deterministic for idempotent updates):")
     print(f"  S3 buckets:        {config.raw_bucket} (raw, private)")
-    print(f"                     {config.assets_bucket} (assets, private + CloudFront OAC)")
+    print(f"                     {config.assets_bucket} (assets, private + API-signed GET URLs)")
     print(f"  DynamoDB table:    {config.guides_table}")
     print("                     GSIs: ownerId-createdAt-index, isPublic-createdAt-index")
     print(f"  Cognito pool:      {config.user_pool_name}")
     print(f"  Cognito SPA app:   {config.spa_client_name} (no secret)")
     print(f"  ECR repository:    {config.ecr_repository_name}")
-    print(f"  CloudFront OAC:    {config.origin_access_control_name}")
-    print(f"  CloudFront dist:   comment={config.cloudfront_comment}")
     print(f"  Step Functions:    {config.state_machine_name}")
     print(f"  HTTP API:          {config.http_api_name} ($default stage, AWS_PROXY)")
     print("  Lambda functions:")
@@ -223,14 +218,13 @@ def _validate_local_files(config: DeployConfig) -> None:
 def build_outputs(config: DeployConfig, state: dict[str, Any]) -> dict[str, Any]:
     resources = state.get("resources", {})
     api = resources.get("apigateway", {})
-    cf = resources.get("cloudfront", {})
     cog = resources.get("cognito", {})
     sfn = resources.get("stepfunctions", {})
     frontend_env: dict[str, str] = {}
     api_url = str(api.get("invoke_url") or api.get("api_endpoint") or "")
     if api_url:
         frontend_env["NEXT_PUBLIC_API_BASE_URL"] = api_url
-    assets_base_url = str(cf.get("base_url") or "")
+    assets_base_url = config.s3_assets_base_url
     if assets_base_url:
         frontend_env["NEXT_PUBLIC_ASSETS_BASE_URL"] = assets_base_url
     if cog.get("user_pool_id"):
@@ -245,9 +239,7 @@ def build_outputs(config: DeployConfig, state: dict[str, Any]) -> dict[str, Any]
         "region": config.region,
         "apiBaseUrl": api_url,
         "assetsBaseUrl": assets_base_url,
-        "assetDelivery": (
-            "cloudfront" if cf.get("distribution_arn") else "s3-presigned"
-        ),
+        "assetDelivery": "s3-presigned",
         "userPoolId": str(cog.get("user_pool_id", "")),
         "userPoolClientId": str(cog.get("client_id", "")),
         "cognitoRegion": config.region,
@@ -370,31 +362,6 @@ def apply_command(args: argparse.Namespace) -> int:
         resources["ecr"] = ecr_info
         save_state(config, state)
 
-        section("CloudFront distribution and origin access control")
-        try:
-            cf_info = cloudfront.ensure_cloudfront(
-                clients["cloudfront"], config, log
-            )
-        except Exception as exc:
-            if not cloudfront.is_account_verification_error(exc):
-                raise
-            cf_info = cloudfront.fallback_assets_info(config, exc)
-            log(f"CloudFront is unavailable on this account: {exc}")
-            log(
-                "Falling back to private S3 assets with API-signed GET URLs. "
-                "Re-run apply after AWS verifies the account to enable CloudFront."
-            )
-        resources["cloudfront"] = cf_info
-        save_state(config, state)
-        if cf_info.get("distribution_arn"):
-            s3.ensure_cloudfront_bucket_policy(
-                clients["s3"], config, cf_info["distribution_arn"], log
-            )
-            resources["s3"]["cloudfront_bucket_policy"] = True
-        else:
-            resources["s3"]["cloudfront_bucket_policy"] = False
-        save_state(config, state)
-
         section("Lambda functions")
         previous_functions = (resources.get("lambdas") or {}).get("functions")
         lambda_info = lambdas.ensure_lambdas(
@@ -404,7 +371,7 @@ def apply_command(args: argparse.Namespace) -> int:
             api_role_arn=resources["iam"]["api_role_arn"],
             pipeline_role_arn=resources["iam"]["pipeline_role_arn"],
             cognito=resources["cognito"],
-            cloudfront_url=resources["cloudfront"]["base_url"],
+            assets_base_url=config.s3_assets_base_url,
             state_machine_arn=config.state_machine_arn,
             extract_image_uri=resources["ecr"]["image_uri"],
             previous_lambdas=previous_functions,
@@ -514,18 +481,6 @@ def destroy_command(args: argparse.Namespace) -> int:
         lambda: lambdas.delete_lambdas(clients["lambda"], config, log),
     )
     step(
-        "CloudFront distribution + OAC",
-        lambda: cloudfront.delete_cloudfront(
-            clients["cloudfront"],
-            config,
-            distribution_id=(resources.get("cloudfront") or {}).get(
-                "distribution_id"
-            ),
-            oac_id=(resources.get("cloudfront") or {}).get("oac_id"),
-            log=log,
-        ),
-    )
-    step(
         "ECR repository",
         lambda: ecr.delete_repository(clients["ecr"], config, log),
     )
@@ -619,19 +574,6 @@ def status_command(args: argparse.Namespace) -> int:
             print(f"  Cognito pool: present ({pool.get('Name')}, id={pool_id})")
         except Exception as exc:
             print(f"  Cognito pool: not available ({client_error_code(exc)})")
-
-    distribution_id = (resources.get("cloudfront") or {}).get("distribution_id")
-    if distribution_id:
-        try:
-            dist = clients["cloudfront"].get_distribution(Id=distribution_id)[
-                "Distribution"
-            ]
-            print(
-                f"  CloudFront: {dist.get('Status')} "
-                f"(id={distribution_id}, domain={dist.get('DomainName')})"
-            )
-        except Exception as exc:
-            print(f"  CloudFront: not available ({client_error_code(exc)})")
 
     existing_lambdas = 0
     for key, name in config.lambda_names.items():

@@ -103,8 +103,6 @@ class DeployConfig:
     http_api_name: str = ""
     state_machine_name: str = ""
     ecr_repository_name: str = ""
-    origin_access_control_name: str = ""
-    cloudfront_comment: str = ""
     api_role_name: str = ""
     pipeline_role_name: str = ""
     sfn_role_name: str = ""
@@ -145,10 +143,6 @@ class DeployConfig:
         object.__setattr__(self, "http_api_name", f"{prefix}-api")
         object.__setattr__(self, "state_machine_name", f"{prefix}-pipeline")
         object.__setattr__(self, "ecr_repository_name", f"{prefix}-extract")
-        object.__setattr__(
-            self, "origin_access_control_name", f"{prefix}-assets-oac"
-        )
-        object.__setattr__(self, "cloudfront_comment", f"{prefix}-assets")
         object.__setattr__(self, "api_role_name", f"{prefix}-api-role")
         object.__setattr__(self, "pipeline_role_name", f"{prefix}-pipeline-role")
         object.__setattr__(self, "sfn_role_name", f"{prefix}-sfn-role")
@@ -233,7 +227,7 @@ class DeployConfig:
 
     @property
     def s3_assets_base_url(self) -> str:
-        """Direct S3 REST base URL used when CloudFront is unavailable."""
+        """Direct S3 REST base URL for stored asset objects."""
         return (
             f"https://{self.assets_bucket}.s3.{self.region}.amazonaws.com"
         )
