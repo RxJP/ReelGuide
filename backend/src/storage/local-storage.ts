@@ -32,7 +32,7 @@ function sanitizeUserSegment(userId: string): string {
 }
 
 /**
- * Local filesystem stand-in for S3 + CloudFront.
+ * Local filesystem stand-in for private S3 storage.
  *
  * - Raw uploads live under `<dataDir>/raw/<s3Key>` (private bucket analogue).
  * - Frames live under `<dataDir>/assets/<guideId>/frames/` (CDN asset analogue).

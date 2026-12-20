@@ -27,7 +27,7 @@ export interface AwsApiApp {
 }
 
 /**
- * Wires the Hono API app to DynamoDB, S3/CloudFront, Step Functions, and
+ * Wires the Hono API app to DynamoDB, S3, Step Functions, and
  * Cognito JWT verification for the AWS Lambda runtime.
  */
 export function createAwsApiApp(

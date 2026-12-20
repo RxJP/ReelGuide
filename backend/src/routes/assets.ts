@@ -95,7 +95,7 @@ function serveVideoFile(c: Context, filePath: string, contentType: string): Resp
 
 /**
  * Local asset serving. In AWS mode frames/video/placeholders are served
- * directly from S3/CloudFront, so these routes are not registered.
+ * directly from S3 via presigned URLs, so these routes are not registered.
  */
 export function registerAssetRoutes(app: Hono, deps: AppDeps): void {
   if (deps.storage.kind !== 'local') return;

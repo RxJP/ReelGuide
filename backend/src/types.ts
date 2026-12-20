@@ -145,7 +145,7 @@ export interface GuideRecord {
   plan?: GuidePlan;
   cookbook?: CookbookGuideContent;
   leetcode?: LeetCodeGuideContent;
-  /** CloudFront (or local asset) URL for the playable video. */
+  /** Presigned S3 (or local asset) URL for the playable video. */
   videoUrl?: string;
   /** Owner user ID (added for backend access control). */
   ownerId?: string;

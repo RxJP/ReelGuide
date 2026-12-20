@@ -1,6 +1,6 @@
 # ReelGuide Backend (Local / Tier 1)
 
-Local-first implementation of the API contract in [`../BACKEND_INTEGRATION.md`](../BACKEND_INTEGRATION.md). It runs entirely on your machine with no AWS account required and is structured so each adapter (storage, repository, auth, pipeline) can be swapped for DynamoDB / S3 + CloudFront / Cognito / Step Functions later.
+Local-first implementation of the API contract in [`../BACKEND_INTEGRATION.md`](../BACKEND_INTEGRATION.md). It runs entirely on your machine with no AWS account required and is structured so each adapter (storage, repository, auth, pipeline) can be swapped for DynamoDB / S3 presigned URLs / Cognito / Step Functions later.
 
 ## Quick start
 
@@ -22,7 +22,7 @@ Copy `.env.example` to `.env` if you want to override defaults. On first run the
 
 - `guides.json` — persisted guide records (JSON-store stand-in for DynamoDB)
 - `raw/` — uploaded video files (stand-in for the private S3 uploads bucket)
-- `assets/` — extracted frames (stand-in for S3 + CloudFront assets)
+- `assets/` — extracted frames (stand-in for the private S3 assets bucket)
 
 Use `npm run reset` to wipe local data.
 
@@ -120,5 +120,5 @@ test/api.test.ts        # End-to-end HTTP tests (node:test)
 | `auth.ts` local Bearer → userId | Cognito JWT verification / API Gateway authorizer |
 | `store/JsonGuideStore` | DynamoDB `Guides` table + GSIs |
 | `storage/LocalStorage` presigned PUT URL | S3 presigned PUT URL against raw bucket |
-| `/api/assets/:id/...` routes | CloudFront distribution over assets bucket |
+| `/api/assets/:id/...` routes | Presigned GET URLs for the private assets bucket |
 | `pipeline/LocalPipeline` (timers + placeholder content) | Step Functions: Transcribe → Bedrock → FFmpeg Lambda |

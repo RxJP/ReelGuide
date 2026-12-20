@@ -240,9 +240,9 @@ test('S3Storage presigns, reads, uploads, copies, and deletes objects', async ()
   signedInput = undefined;
   assert.equal(
     await storage.resolveAssetUrl(
-      'https://d111111abcdef8.cloudfront.net/guide_1/frames/frame-1.jpg'
+      'https://cdn.example.com/guide_1/frames/frame-1.jpg'
     ),
-    'https://d111111abcdef8.cloudfront.net/guide_1/frames/frame-1.jpg'
+    'https://cdn.example.com/guide_1/frames/frame-1.jpg'
   );
   assert.equal(lastSignedInput(), undefined);
 });

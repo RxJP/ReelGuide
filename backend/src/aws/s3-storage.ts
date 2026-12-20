@@ -33,7 +33,7 @@ export interface S3StorageOptions {
   uploadUrlTtlSeconds: number;
   /** Max object size to download for ffprobe during guide creation. */
   maxProbeBytes?: number;
-  /** Lifetime of presigned S3 asset GET URLs when CloudFront is unavailable. */
+  /** Lifetime of presigned S3 asset GET URLs. */
   assetUrlTtlSeconds?: number;
   client?: S3Client;
   /** Test seam for presigned URL generation. */
@@ -88,12 +88,12 @@ async function readBodyBytes(body: unknown): Promise<Uint8Array> {
 }
 
 /**
- * S3 + CloudFront implementation of the storage seam.
+ * S3 implementation of the storage seam.
  *
  * Raw uploads live in the private raw bucket under
  * `uploads/<userId>/<guideId>/<fileName>`. Extracted frames and the playable
  * video copy live in the assets bucket under `<guideId>/...` and are served via
- * CloudFront (`ASSETS_BASE_URL`).
+ * short-lived presigned S3 GET URLs derived from `ASSETS_BASE_URL`.
  */
 export class S3Storage implements GuideStorage {
   readonly kind = 's3' as const;
@@ -311,9 +311,8 @@ export class S3Storage implements GuideStorage {
   }
 
   /**
-   * When CloudFront is unavailable, pipeline records store direct S3 asset
-   * URLs. Sign a short-lived GET URL for the stored assets-bucket key; leave
-   * CloudFront/local URLs untouched.
+   * Pipeline records store direct S3 asset URLs. Sign a short-lived GET URL
+   * for the stored assets-bucket key; leave local URLs untouched.
    */
   async resolveAssetUrl(url: string): Promise<string> {
     const key = this.assetKeyFromUrl(url);

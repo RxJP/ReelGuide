@@ -7,7 +7,7 @@ export interface AwsRuntimeConfig {
   guidesTable: string;
   rawBucket: string;
   assetsBucket: string;
-  /** CloudFront distribution base URL (no trailing slash). */
+  /** Assets bucket base URL (no trailing slash); stored keys are presigned on read. */
   assetsBaseUrl: string;
   authMode: AuthMode;
   cognitoUserPoolId?: string;

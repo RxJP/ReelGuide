@@ -8,8 +8,8 @@ export type AssetUrlResolver = (url: string) => Promise<string>;
 
 /**
  * Converts a stored guide record into the API response shape, resolving any
- * stored asset URLs (e.g. direct S3 URLs when CloudFront is unavailable) with
- * fresh browser-accessible URLs.
+ * stored asset URLs (direct S3 asset URLs) with fresh browser-accessible
+ * presigned URLs.
  */
 export async function presentGuideForApi(
   stored: StoredGuideRecord,
