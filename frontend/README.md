@@ -64,11 +64,19 @@ npm run dev
 
 ## AWS Amplify Hosting deployment
 
-The production frontend is hosted by AWS Amplify Hosting using the classic `amplify` API (`WEB_COMPUTE` platform, Git-connected to `RxJP/ReelGuide`, branch `main`). Next.js SSR cannot use Amplify's manual zip/drag-and-drop deployment; Amplify builds from Git using the root `amplify.yml`:
+The production frontend is hosted by AWS Amplify Hosting using the classic `amplify` API (`WEB_COMPUTE` platform, Git-connected to `RxJP/ReelGuide`, branch `main`).
+
+- **Live dev frontend:** <https://main.d2a57m156zoyu8.amplifyapp.com>
+- **Live dev API:** <https://3qi8ra8980.execute-api.us-east-1.amazonaws.com> (health: <https://3qi8ra8980.execute-api.us-east-1.amazonaws.com/api/health>)
+- Amplify app `reelguide-dev-web` (`d2a57m156zoyu8`), branch `main`
+
+Next.js SSR cannot use Amplify's manual zip/drag-and-drop deployment; Amplify builds from Git using the root `amplify.yml`:
 
 - `appRoot: frontend`, with `AMPLIFY_MONOREPO_APP_ROOT=frontend` set on the app/branch.
 - `npm ci` → `npm run build`, artifacts from `frontend/.next`.
 - Six `NEXT_PUBLIC_*` build variables from `infra/.state.<stage>.json` (`outputs.frontendEnv`).
+
+One-time GitHub prerequisite: install the AWS Amplify GitHub App for `us-east-1` at <https://github.com/apps/aws-amplify-us-east-1/installations/new> and grant it access to `RxJP/ReelGuide`. Programmatic creates with a fine-grained `AMPLIFY_GITHUB_TOKEN` connect using `repositoryCloneMethod=TOKEN`; without the GitHub App, builds fail immediately with the misleading `Unable to assume specified IAM Role` message even when IAM is configured correctly.
 
 Deploy/update after `python3 infra/deploy.py apply --stage dev --yes`:
 
@@ -76,6 +84,6 @@ Deploy/update after `python3 infra/deploy.py apply --stage dev --yes`:
 python3 infra/deploy_frontend.py deploy --stage dev --yes
 ```
 
-The script creates/updates the app and branch, starts a `RELEASE` job, polls until completion, records the app ID/branch/default domain/frontend URL in state, and you then re-run `infra/deploy.py apply` so the Amplify origin is included in API Gateway, Lambda, and S3 CORS (persisted automatically on future applies). See `infra/README.md` for details, status/delete commands, and the `AMPLIFY_GITHUB_TOKEN` requirement for first-time app creation.
+The script creates/updates the app and branch, starts a `RELEASE` job (or waits for an auto-triggered pending/running job), polls until completion, records the app ID/branch/default domain/frontend URL in state, and you then re-run `infra/deploy.py apply` so the Amplify origin is included in API Gateway, Lambda, and S3 CORS (persisted automatically on future applies). See `infra/README.md` for details, status/delete commands, and the `AMPLIFY_GITHUB_TOKEN` requirement for first-time app creation (rotate the token after deployment).
 
 Sample clips for the upload presets live in `public/samples/` and are generated from the backend placeholder images with FFmpeg.

@@ -253,12 +253,27 @@ def deploy_command(args: argparse.Namespace) -> int:
     poll_seconds = _env_seconds(
         "AMPLIFY_JOB_POLL_SECONDS", args.poll_interval, DEFAULT_POLL_SECONDS
     )
-    job_summary = amplify.start_release_job(
-        amplify_client,
-        app_id,
-        AMPLIFY_BRANCH,
-        log=log,
-    )
+    try:
+        job_summary = amplify.start_release_job(
+            amplify_client,
+            app_id,
+            AMPLIFY_BRANCH,
+            log=log,
+        )
+    except ClientError as exc:
+        if client_error_code(exc) != "LimitExceededException":
+            raise
+        active_job = amplify.find_active_job(
+            amplify_client, app_id, AMPLIFY_BRANCH
+        )
+        if active_job is None:
+            raise
+        job_summary = active_job
+        log(
+            f"Branch {AMPLIFY_BRANCH} already has pending/running job "
+            f"{active_job.get('jobId')} ({active_job.get('status')}); "
+            "waiting for that job"
+        )
     job_id = str(job_summary["jobId"])
     resources["amplify"].update(amplify.job_state_fields(job_summary))
     _save_with_outputs(config, state)
@@ -283,6 +298,11 @@ def deploy_command(args: argparse.Namespace) -> int:
             _save_with_outputs(config, state)
         except Exception:
             pass
+        log(
+            "Hint: if the BUILD log says 'Unable to assume specified IAM Role', "
+            "verify the AWS Amplify GitHub App (aws-amplify-<region>) is "
+            f"installed and has access to {AMPLIFY_REPOSITORY_URL}."
+        )
         raise
 
     resources["amplify"].update(amplify.job_state_fields(job))
@@ -325,7 +345,14 @@ def status_command(args: argparse.Namespace) -> int:
         f"  service role:   {resource.get('iam_service_role_name') or 'unknown'} "
         f"({resource.get('iam_service_role_arn') or 'not set'})"
     )
-    print(f"  last job:       {resource.get('last_job_id')} {resource.get('last_job_status')}")
+    last_job_id = resource.get("last_job_id")
+    if last_job_id:
+        print(
+            f"  last job:       {last_job_id} "
+            f"{resource.get('last_job_status') or 'UNKNOWN'}"
+        )
+    else:
+        print("  last job:       not recorded in state")
 
     try:
         session = _session_for(args, config.region)
@@ -350,9 +377,12 @@ def status_command(args: argparse.Namespace) -> int:
             f"framework={branch.get('framework')})"
         )
         if latest:
+            job_type = (
+                f" {latest.get('jobType')}" if latest.get("jobType") else ""
+            )
             print(
-                f"  latest job: {latest.get('jobId')} "
-                f"{latest.get('jobType')} {latest.get('status')}"
+                f"  latest job: {latest.get('jobId')}{job_type} "
+                f"{latest.get('status')}"
             )
     except Exception as exc:
         print(f"\nLive status unavailable ({client_error_code(exc)}).")

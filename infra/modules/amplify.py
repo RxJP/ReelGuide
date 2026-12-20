@@ -303,6 +303,26 @@ def start_release_job(
     return response["jobSummary"]
 
 
+def find_active_job(
+    client: Any,
+    app_id: str,
+    branch_name: str,
+) -> dict[str, Any] | None:
+    """Returns the newest pending/running job for a branch, if any."""
+    jobs = (
+        client.list_jobs(
+            appId=app_id,
+            branchName=branch_name,
+            maxResults=10,
+        ).get("jobSummaries")
+        or []
+    )
+    for job in jobs:
+        if job.get("status") in ("PENDING", "RUNNING"):
+            return job
+    return None
+
+
 def job_summary(job: dict[str, Any]) -> dict[str, Any]:
     """Returns the JobSummary whether passed a Job or a JobSummary."""
     summary = job.get("summary")

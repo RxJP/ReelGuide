@@ -44,7 +44,7 @@ All resources are stage-prefixed (`reelguide-<stage>-...`), tagged
 | Lambda (zip) | `reelguide-<stage>-api`, `-transcribe`, `-plan-moments`, `-generate`, `-finalize`, `-fail` |
 | Lambda (image) | `reelguide-<stage>-extract-frames` — FFmpeg/ffprobe container image |
 | API Gateway | HTTP API `reelguide-<stage>-api` with `$default` auto-deploy stage and `$default` route → API Lambda |
-| Amplify Hosting | `reelguide-<stage>-web` app (`WEB_COMPUTE`, Git-connected `RxJP/ReelGuide`), branch `main` stage `PRODUCTION`, framework `Next.js - SSR`, build env from state outputs; public URL `https://main.<app-id>.amplifyapp.com` |
+| Amplify Hosting | `reelguide-<stage>-web` app (`WEB_COMPUTE`, Git-connected `RxJP/ReelGuide`), branch `main` stage `PRODUCTION`, framework `Next.js - SSR`, build env from state outputs; public URL `https://main.<app-id>.amplifyapp.com` (dev: <https://main.d2a57m156zoyu8.amplifyapp.com>) |
 | CloudWatch Logs | `/aws/lambda/<function>` for 7 functions + `/aws/vendedlogs/states/reelguide-<stage>-pipeline` |
 | IAM | `reelguide-<stage>-api-role`, `-pipeline-role`, `-sfn-role` with inline least-privilege policies |
 
@@ -96,7 +96,9 @@ python3 infra/deploy.py apply --stage dev --yes
 # Show stored state + live read-only resource checks
 python3 infra/deploy.py status --stage dev
 
-# Deploy/update the Amplify Hosting frontend (requires prior backend apply)
+# Deploy/update the Amplify Hosting frontend (requires prior backend apply).
+# One-time: install the regional AWS Amplify GitHub App and grant access to
+# RxJP/ReelGuide (us-east-1: https://github.com/apps/aws-amplify-us-east-1/installations/new).
 # Export AMPLIFY_GITHUB_TOKEN first when the app does not exist yet.
 python3 infra/deploy_frontend.py deploy --stage dev --yes
 
@@ -151,7 +153,7 @@ present), buckets, table, pool, log groups, and IAM roles.
 | `AWS_REGION` / `AWS_DEFAULT_REGION` | `us-east-1` | Default region |
 | `AWS_ACCOUNT_ID` | STS caller identity | Account id override |
 | `FRONTEND_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated SPA origins for API Gateway/S3/Lambda CORS; merged with the persisted Amplify frontend URL from state (persisted origin is never dropped) |
-| `AMPLIFY_GITHUB_TOKEN` | — | GitHub PAT used only when `deploy_frontend.py deploy` creates the Amplify app (read from env, never written to state/logs) |
+| `AMPLIFY_GITHUB_TOKEN` | — | GitHub PAT used only when `deploy_frontend.py deploy` creates the Amplify app (read from env, never written to state/logs; requires the regional AWS Amplify GitHub App to be installed and granted repo access) |
 | `AMPLIFY_JOB_TIMEOUT_SECONDS` | `1800` | Max wait for an Amplify `RELEASE` job |
 | `AMPLIFY_JOB_POLL_SECONDS` | `10` | Amplify job status poll interval |
 | `BEDROCK_PLAN_MODEL_ID` | `qwen.qwen3-coder-next` | Bedrock Mantle model for planning pass |
@@ -187,6 +189,17 @@ present), buckets, table, pool, log groups, and IAM roles.
 
 ## Outputs and frontend environment
 
+### Live dev deployment
+
+The current `dev` stack (`us-east-1`) is live:
+
+- **Frontend (Amplify Hosting):** <https://main.d2a57m156zoyu8.amplifyapp.com>
+- **API (API Gateway HTTP API):** <https://3qi8ra8980.execute-api.us-east-1.amazonaws.com> — health check: <https://3qi8ra8980.execute-api.us-east-1.amazonaws.com/api/health>
+- **Amplify app/branch:** `reelguide-dev-web` (`d2a57m156zoyu8`) / `main`
+
+These endpoints are recorded in `infra/.state.dev.json` (gitignored) and may
+change if the stack is recreated.
+
 After `apply` (and in `infra/.state.<stage>.json`), endpoints and a ready-to-paste
 frontend env snippet are printed:
 
@@ -217,18 +230,30 @@ polls it until `SUCCEED`, and persists app/branch/domain/URL under
 `amplify.yml`; manual zip deployments are static-only and not used for Next.js
 SSR.
 
+- One-time GitHub setup: install the AWS Amplify GitHub App for the target
+  region (`https://github.com/apps/aws-amplify-us-east-1/installations/new` for
+  `us-east-1`) and grant it access to `RxJP/ReelGuide`. CLI/SDK-created apps
+  using a fine-grained PAT connect with `repositoryCloneMethod=TOKEN` and
+  require this installation; without it, builds fail immediately with the
+  misleading `Unable to assume specified IAM Role` error even when the IAM
+  service role and trust policy are correct.
 - `AMPLIFY_GITHUB_TOKEN` must be set in the environment only when creating a
   new app. A fine-grained PAT scoped to `RxJP/ReelGuide` with Contents read,
   Metadata read, Webhooks read/write, and Administration read is recommended.
   The token is passed as `access_token` to Amplify and is never stored in
-  state, logs, or git.
+  state, logs, or git. Rotate the PAT after deployment.
+- `deploy_frontend.py deploy` also ensures the app's IAM service role
+  (`reelguide-<stage>-amplify-role`, trust `amplify.amazonaws.com`, managed
+  policy `AdministratorAccess-Amplify`) exists and is attached. If a push has
+  already auto-triggered a pending/running build, the script waits for that job
+  instead of failing to start a second one.
 - Future `deploy.py apply` runs automatically merge the persisted
   `resources.amplify.frontend_url` into `frontend_origins`, updating API
   Gateway CORS, the API Lambda `CORS_ORIGINS`, and both S3 bucket CORS rules.
 - `deploy_frontend.py delete --stage <stage> --confirm-stage <stage>` deletes
-  the Amplify app and clears its state entry; re-run `deploy.py apply` to drop
-  the old origin from CORS. A full `deploy.py destroy` also deletes the Amplify
-  app.
+  the Amplify app and its IAM service role and clears its state entry; re-run
+  `deploy.py apply` to drop the old origin from CORS. A full `deploy.py destroy`
+  also deletes the Amplify app and its IAM service role.
 - Amplify Hosting incurs charges while the app exists.
 
 ## Smoke test
@@ -270,9 +295,11 @@ It never creates or deletes guides and performs no S3 uploads.
 - **Private assets:** the assets bucket stays private. Pipeline records store
   direct S3 object URLs and the API returns short-lived presigned S3 GET URLs.
 - **Amplify Hosting:** `deploy_frontend.py deploy` requires `--yes` and starts a
-  build job; Amplify hosting incurs charges while the app exists. Delete it
-  with `deploy_frontend.py delete --stage <stage> --confirm-stage <stage>` or
-  `deploy.py destroy`. `AMPLIFY_GITHUB_TOKEN` is only needed for app creation.
+  build job (or waits for one already triggered by a push); Amplify hosting
+  incurs charges while the app exists. Delete it with
+  `deploy_frontend.py delete --stage <stage> --confirm-stage <stage>` or
+  `deploy.py destroy`. `AMPLIFY_GITHUB_TOKEN` is only needed for app creation;
+  rotate that PAT after deployment.
 - **State file:** `infra/.state.<stage>.json` and `infra/.build/` are
   gitignored. State contains account resource IDs (not secrets); do not commit
   it.
