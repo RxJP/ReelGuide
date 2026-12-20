@@ -17,6 +17,43 @@ function getAspectClass(aspect?: GuideRecord['exploreAspect']) {
   return 'aspect-[4/3]';
 }
 
+function HeroCollageSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading featured guides"
+      className="grid grid-cols-12 gap-4 items-start animate-pulse"
+    >
+      <div className="col-span-12 sm:col-span-7 bg-light-surface-container-low border border-light-outline-variant rounded-lg overflow-hidden">
+        <div className="h-9 bg-light-surface border-b border-light-outline-variant" />
+        <div className="aspect-[3/4] bg-light-surface-container" />
+        <div className="p-4 bg-light-surface flex flex-col gap-2">
+          <div className="h-5 w-3/4 bg-light-surface-container rounded-sm" />
+          <div className="h-3 w-1/2 bg-light-surface-container rounded-sm" />
+        </div>
+      </div>
+      <div className="col-span-12 sm:col-span-5 flex flex-col gap-4 lg:mt-8">
+        <div className="bg-light-surface-container-low border border-light-outline-variant rounded-lg overflow-hidden">
+          <div className="h-9 bg-light-surface border-b border-light-outline-variant" />
+          <div className="aspect-[4/3] bg-light-surface-container" />
+          <div className="p-4 bg-light-surface">
+            <div className="h-5 w-2/3 bg-light-surface-container rounded-sm" />
+          </div>
+        </div>
+        <div className="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <div className="h-3 w-24 bg-light-surface-container rounded-sm" />
+            <div className="h-5 w-12 bg-light-surface-container rounded-sm" />
+          </div>
+          <div className="h-6 w-full bg-light-surface-container rounded-sm" />
+          <div className="h-6 w-4/5 bg-light-surface-container rounded-sm" />
+          <div className="h-3 w-40 bg-light-surface-container rounded-sm" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ExploreMasonryCard({ guide }: { guide: GuideRecord }) {
   const tone = guide.exploreCardTone || 'default';
   const aspectClass = getAspectClass(guide.exploreAspect);
@@ -180,20 +217,34 @@ function ExploreMasonryCard({ guide }: { guide: GuideRecord }) {
 export function ExploreClient() {
   const [filter, setFilter] = useState<FilterValue>('all');
   const {
-    items: publicGuides,
+    items: allGuides,
     loading,
     error,
     refetch,
-  } = useExploreGuides(filter);
+  } = useExploreGuides('all');
 
-  const heroCookbook = publicGuides.find((g) => g.category === 'cooking');
-  const heroLeetcode = publicGuides.find((g) => g.category === 'programming');
+  const publicGuides =
+    filter === 'all'
+      ? allGuides
+      : allGuides.filter((guide) => guide.category === filter);
+
+  const heroCookbook = allGuides.find((g) => g.category === 'cooking');
+  const heroLeetcode = allGuides.find((g) => g.category === 'programming');
   const heroCookbookHref = heroCookbook
     ? `/guides/${heroCookbook.id}`
-    : '/guides/homemade-ramen';
+    : '/upload';
   const heroLeetcodeHref = heroLeetcode
     ? `/guides/${heroLeetcode.id}`
-    : '/guides/binary-search';
+    : '/upload';
+  const featuredStep = heroCookbook?.cookbook?.steps?.[0];
+  const featuredMomentTime =
+    featuredStep?.seekTime ?? heroCookbook?.duration ?? '—';
+  const featuredMomentQuote =
+    heroCookbook?.cookbook?.chefQuote?.trim() ||
+    featuredStep?.title ||
+    heroCookbook?.summary ||
+    'Upload a cookbook video to preview its extracted moments.';
+  const isHeroLoading = loading && allGuides.length === 0;
 
   return (
     <main className="flex-1">
@@ -254,92 +305,111 @@ export function ExploreClient() {
             transition={{ duration: 0.32, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6"
           >
-            <div className="grid grid-cols-12 gap-4 items-start">
-              {/* Tall Cooking Plate */}
-              <Link
-                href={heroCookbookHref}
-                className="col-span-12 sm:col-span-7 group block bg-light-surface-container-low border border-light-primary rounded-lg overflow-hidden"
-              >
-                <div className="px-4 py-2 border-b border-light-outline-variant flex items-center justify-between bg-light-surface">
-                  <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-accent-orange">
-                    Plate 01 · Cookbook
-                  </span>
-                  <span className="font-mono text-xs font-medium text-light-accent-orange tabular-nums">
-                    {heroCookbook?.duration ?? '14:20'}
-                  </span>
-                </div>
-                <div className="overflow-hidden aspect-[3/4]">
-                  <EditorialImage
-                    src={heroCookbook?.coverImage ?? '/images/ramen_hero.jpg'}
-                    alt="Steaming bowl of homemade tonkotsu ramen with soft-boiled egg"
-                    fallbackTitle={heroCookbook?.title ?? 'The Art of Homemade Ramen'}
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                  />
-                </div>
-                <div className="p-4 bg-light-surface">
-                  <p className="font-headline text-xl font-semibold text-light-on-surface">
-                    {heroCookbook?.title ?? 'The Art of Homemade Ramen'}
-                  </p>
-                  <p className="font-mono text-xs font-medium text-light-on-surface-variant mt-1">
-                    {heroCookbook?.cookbook
-                      ? `${heroCookbook.cookbook.steps.length} timestamped steps · ${heroCookbook.cookbook.ingredients.length} ingredients`
-                      : '12 timestamped steps · 8 ingredients'}
-                  </p>
-                </div>
-              </Link>
-
-              {/* Stacked Right Column: Programming Plate + Extracted Guide Card */}
-              <div className="col-span-12 sm:col-span-5 flex flex-col gap-4 lg:mt-8">
+            {isHeroLoading ? (
+              <HeroCollageSkeleton />
+            ) : (
+              <div className="grid grid-cols-12 gap-4 items-start">
+                {/* Tall Cooking Plate */}
                 <Link
-                  href={heroLeetcodeHref}
-                  className="group block bg-light-surface-butter border border-light-primary rounded-lg overflow-hidden"
+                  href={heroCookbookHref}
+                  className="col-span-12 sm:col-span-7 group block bg-light-surface-container-low border border-light-primary rounded-lg overflow-hidden"
                 >
-                  <div className="px-4 py-2 border-b border-light-primary flex items-center justify-between">
-                    <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-on-surface">
-                      Plate 02 · LeetCode
+                  <div className="px-4 py-2 border-b border-light-outline-variant flex items-center justify-between bg-light-surface">
+                    <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-accent-orange">
+                      {heroCookbook?.cookbook?.plateLabel
+                        ? `${heroCookbook.cookbook.plateLabel} · Cookbook`
+                        : 'Cookbook'}
                     </span>
                     <span className="font-mono text-xs font-medium text-light-accent-orange tabular-nums">
-                      {heroLeetcode?.duration ?? '09:45'}
+                      {heroCookbook?.duration ?? '—'}
                     </span>
                   </div>
-                  <div className="overflow-hidden aspect-[4/3] border-b border-light-primary">
+                  <div className="overflow-hidden aspect-[3/4]">
                     <EditorialImage
-                      src={heroLeetcode?.coverImage ?? '/images/coding_binary_search.jpg'}
-                      alt="Mechanical keyboard and monitor showing binary search algorithm diagram"
-                      fallbackTitle={heroLeetcode?.title ?? 'Binary Search'}
+                      src={heroCookbook?.coverImage ?? ''}
+                      alt={
+                        heroCookbook
+                          ? `Cover image for ${heroCookbook.title}`
+                          : 'Featured cookbook guide'
+                      }
+                      fallbackTitle={heroCookbook?.title ?? 'No cookbook guides yet'}
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                     />
                   </div>
-                  <div className="p-4">
-                    <p className="font-headline text-xl font-semibold text-light-on-surface-butter">
-                      {heroLeetcode?.title ?? 'Binary Search Without the Confusion'}
+                  <div className="p-4 bg-light-surface">
+                    <p className="font-headline text-xl font-semibold text-light-on-surface">
+                      {heroCookbook?.title ?? 'No cookbook guides yet'}
+                    </p>
+                    <p className="font-mono text-xs font-medium text-light-on-surface-variant mt-1">
+                      {heroCookbook?.cookbook
+                        ? `${heroCookbook.cookbook.steps.length} timestamped steps · ${heroCookbook.cookbook.ingredients.length} ingredients`
+                        : heroCookbook?.summary ??
+                          'Upload a cooking video to feature it here'}
                     </p>
                   </div>
                 </Link>
 
-                {/* Mini Guide Preview Card */}
-                <Link
-                  href={heroCookbookHref}
-                  className="bg-light-accent-pink border border-light-primary rounded-lg p-4 flex flex-col gap-2 hover:bg-light-surface-butter transition-colors duration-150"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-on-accent-pink">
-                      Extracted Moment
-                    </span>
-                    <span className="px-2 py-0.5 rounded-sm bg-light-surface text-light-on-surface border border-light-primary font-mono text-xs font-medium tabular-nums">
-                      04:18
-                    </span>
-                  </div>
-                  <p className="font-headline text-2xl leading-[30px] font-semibold text-light-on-accent-pink">
-                    “Simmer the tare gently—never let the mirin boil.”
-                  </p>
-                  <div className="flex items-center gap-1.5 text-xs font-semibold font-label text-light-on-accent-pink">
-                    <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Click any step to jump to frame</span>
-                  </div>
-                </Link>
+                {/* Stacked Right Column: Programming Plate + Extracted Guide Card */}
+                <div className="col-span-12 sm:col-span-5 flex flex-col gap-4 lg:mt-8">
+                  <Link
+                    href={heroLeetcodeHref}
+                    className="group block bg-light-surface-butter border border-light-primary rounded-lg overflow-hidden"
+                  >
+                    <div className="px-4 py-2 border-b border-light-primary flex items-center justify-between">
+                      <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-on-surface">
+                        Plate 02 · LeetCode
+                      </span>
+                      <span className="font-mono text-xs font-medium text-light-accent-orange tabular-nums">
+                        {heroLeetcode?.duration ?? '—'}
+                      </span>
+                    </div>
+                    <div className="overflow-hidden aspect-[4/3] border-b border-light-primary">
+                      <EditorialImage
+                        src={heroLeetcode?.coverImage ?? ''}
+                        alt={
+                          heroLeetcode
+                            ? `Cover image for ${heroLeetcode.title}`
+                            : 'Featured programming guide'
+                        }
+                        fallbackTitle={heroLeetcode?.title ?? 'No programming guides yet'}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      />
+                    </div>
+                    <div className="p-4">
+                      <p className="font-headline text-xl font-semibold text-light-on-surface-butter">
+                        {heroLeetcode?.title ?? 'No programming guides yet'}
+                      </p>
+                    </div>
+                  </Link>
+
+                  {/* Mini Guide Preview Card */}
+                  <Link
+                    href={heroCookbookHref}
+                    className="bg-light-accent-pink border border-light-primary rounded-lg p-4 flex flex-col gap-2 hover:bg-light-surface-butter transition-colors duration-150"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-on-accent-pink">
+                        Extracted Moment
+                      </span>
+                      <span className="px-2 py-0.5 rounded-sm bg-light-surface text-light-on-surface border border-light-primary font-mono text-xs font-medium tabular-nums">
+                        {featuredMomentTime}
+                      </span>
+                    </div>
+                    <p className="font-headline text-2xl leading-[30px] font-semibold text-light-on-accent-pink">
+                      {featuredMomentQuote}
+                    </p>
+                    <div className="flex items-center gap-1.5 text-xs font-semibold font-label text-light-on-accent-pink">
+                      <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {heroCookbook
+                          ? 'Click any step to jump to frame'
+                          : 'Upload a cookbook video to get started'}
+                      </span>
+                    </div>
+                  </Link>
+                </div>
               </div>
-            </div>
+            )}
           </motion.div>
         </div>
       </section>
