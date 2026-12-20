@@ -85,13 +85,15 @@ def _ensure_user_pool(
         pool = client.describe_user_pool(UserPoolId=pool_id)["UserPool"]
         admin_config = dict(pool.get("AdminCreateUserConfig") or {})
         if admin_config.get("AllowAdminCreateUserOnly", True):
-            # Preserve the existing pool's supported settings while enabling
-            # Cognito's public sign-up API for the ReelGuide SPA.
+            # UpdateUserPool does not accept UsernameAttributes (it is fixed
+            # when the pool is created), so only pass mutable settings here.
+            auto_verified = list(pool.get("AutoVerifiedAttributes") or [])
+            if "email" not in auto_verified:
+                auto_verified.append("email")
             update_settings = {
                 "UserPoolId": pool_id,
                 "Policies": pool.get("Policies"),
-                "AutoVerifiedAttributes": pool.get("AutoVerifiedAttributes", []),
-                "UsernameAttributes": pool.get("UsernameAttributes", []),
+                "AutoVerifiedAttributes": auto_verified,
                 "MfaConfiguration": pool.get("MfaConfiguration", "OFF"),
                 "AccountRecoverySetting": pool.get("AccountRecoverySetting"),
                 "AdminCreateUserConfig": {
