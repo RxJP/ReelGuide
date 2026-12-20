@@ -30,16 +30,22 @@ function clampSeconds(seconds: number, durationSeconds: number): number {
 }
 
 function defaultOutline(template: GuideTemplate): string[] {
-  return template === 'cookbook'
-    ? ['Prep & mise en place', 'Main build', 'Finish & plate']
-    : ['Problem & constraints', 'Approach & invariant', 'Code & complexity'];
+  switch (template) {
+    case 'cookbook':
+      return ['Prep & mise en place', 'Main build', 'Finish & plate'];
+    case 'leetcode':
+      return ['Problem & constraints', 'Approach & invariant', 'Code & complexity'];
+    case 'tutorial':
+      return ['Overview & setup', 'Core walkthrough', 'Review & next steps'];
+  }
 }
 
 function fallbackLabels(
   template: GuideTemplate
 ): Array<{ label: string; looksFor: string }> {
-  return template === 'cookbook'
-    ? [
+  switch (template) {
+    case 'cookbook':
+      return [
         {
           label: 'Ingredients & prep',
           looksFor: 'measured ingredients, chopped aromatics, tools',
@@ -56,8 +62,9 @@ function fallbackLabels(
           label: 'Plating & finish',
           looksFor: 'final plating, garnish, plated dish',
         },
-      ]
-    : [
+      ];
+    case 'leetcode':
+      return [
         {
           label: 'Problem statement',
           looksFor: 'problem prompt, input/output examples, constraints',
@@ -75,6 +82,26 @@ function fallbackLabels(
           looksFor: 'big-O notes, test cases, edge cases',
         },
       ];
+    case 'tutorial':
+      return [
+        {
+          label: 'Overview & setup',
+          looksFor: 'materials, tools, setup, or goal of the tutorial',
+        },
+        {
+          label: 'Core walkthrough',
+          looksFor: 'main demonstration, key actions, and visual examples',
+        },
+        {
+          label: 'Key detail',
+          looksFor: 'important close-up, technique, or step being demonstrated',
+        },
+        {
+          label: 'Wrap-up & tips',
+          looksFor: 'final result, summary, tips, or next steps',
+        },
+      ];
+  }
 }
 
 /** Deterministic ground-truth plan when no model output is available. */

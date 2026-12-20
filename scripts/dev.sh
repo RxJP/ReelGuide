@@ -7,7 +7,7 @@
 # What it does:
 #   1. Installs backend/frontend npm dependencies if node_modules is missing.
 #   2. Creates frontend/.env.local with local API + dev auth defaults if missing.
-#   3. Seeds demo guides (homemade-ramen, binary-search) unless SKIP_SEED=1.
+#   3. Seeds demo guides (homemade-ramen, binary-search, watercolor-basics) unless SKIP_SEED=1.
 #   4. Starts the local backend and waits for GET /api/health.
 #   5. Starts the Next.js frontend, then shuts both down cleanly on Ctrl+C.
 #

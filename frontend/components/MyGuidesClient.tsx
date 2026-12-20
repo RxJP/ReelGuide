@@ -63,8 +63,18 @@ interface LibraryCardProps {
 }
 
 function LibraryCard({ guide, busy, onRetry, onDelete }: LibraryCardProps) {
-  const isCookbook = guide.template === 'cookbook';
-  const templateLabel = isCookbook ? 'Cookbook' : 'LeetCode';
+  const templateLabel =
+    guide.template === 'cookbook'
+      ? 'Cookbook'
+      : guide.template === 'leetcode'
+        ? 'LeetCode'
+        : 'General';
+  const templatePillClass =
+    guide.template === 'cookbook'
+      ? 'bg-light-surface-butter text-light-on-surface-butter border border-light-primary'
+      : guide.template === 'leetcode'
+        ? 'bg-light-accent-olive text-light-on-accent-olive'
+        : 'bg-light-accent-pink text-light-on-accent-pink border border-light-primary';
   const isFailed = guide.status === 'failed';
   const isButter = guide.myGuidesTone === 'butter' && !isFailed;
   const isCreamLow = guide.myGuidesTone === 'cream-low' && !isFailed;
@@ -158,11 +168,7 @@ function LibraryCard({ guide, busy, onRetry, onDelete }: LibraryCardProps) {
         <div className="p-6 flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <span
-              className={`px-2 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${
-                isCookbook
-                  ? 'bg-light-surface-butter text-light-on-surface-butter border border-light-primary'
-                  : 'bg-light-accent-olive text-light-on-accent-olive'
-              }`}
+              className={`px-2 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${templatePillClass}`}
             >
               {templateLabel}
             </span>

@@ -19,7 +19,7 @@ export const createGuideSchema = z.object({
   guideId: z.string().regex(GUIDE_ID_PATTERN, 'Invalid guideId'),
   s3Key: z.string().min(1).max(1024),
   title: z.string().trim().min(1).max(200),
-  template: z.enum(['cookbook', 'leetcode']),
+  template: z.enum(['cookbook', 'leetcode', 'tutorial']),
   language: z.enum(['en-US', 'en-IN', 'hi-IN']),
   notes: z.string().max(5000).optional(),
   isPublic: z.boolean().optional(),
@@ -37,7 +37,7 @@ export const visibilitySchema = z.object({
 });
 
 export const exploreQuerySchema = z.object({
-  category: z.enum(['all', 'cooking', 'programming']).default('all'),
+  category: z.enum(['all', 'cooking', 'programming', 'general']).default('all'),
 });
 
 export const myGuidesQuerySchema = z.object({

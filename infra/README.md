@@ -48,7 +48,7 @@ All resources are stage-prefixed (`reelguide-<stage>-...`), tagged
 | CloudWatch Logs | `/aws/lambda/<function>` for 7 functions + `/aws/vendedlogs/states/reelguide-<stage>-pipeline` |
 | IAM | `reelguide-<stage>-api-role`, `-pipeline-role`, `-sfn-role` with inline least-privilege policies |
 
-Placeholder JPEGs (`backend/assets/placeholders/{cookbook,leetcode}.jpg`) are uploaded to `s3://<assets>/placeholders/` during `apply` for fallback frame extraction and playback cover fallbacks.
+Placeholder JPEGs (`backend/assets/placeholders/{cookbook,leetcode,tutorial}.jpg`) are uploaded to `s3://<assets>/placeholders/` during `apply` for fallback frame extraction and playback cover fallbacks.
 
 ### Pipeline definition
 

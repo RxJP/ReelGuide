@@ -4,6 +4,7 @@ import type { GuideRepository } from '../store/types.js';
 import type { LocalStorage } from '../storage/local-storage.js';
 import {
   STATUS_LABELS,
+  TEMPLATE_PLACEHOLDER_FILE,
   type ExtractedVideoFrame,
   type GuidePlan,
   type StoredGuideRecord,
@@ -98,8 +99,7 @@ export class LocalPipeline {
         statusLabel: STATUS_LABELS.generating,
       });
 
-      const placeholderFile =
-        guide.template === 'cookbook' ? 'cookbook.jpg' : 'leetcode.jpg';
+      const placeholderFile = TEMPLATE_PLACEHOLDER_FILE[guide.template];
       const placeholderUrl = this.deps.storage.placeholderUrl(
         options.baseUrl,
         placeholderFile
@@ -129,6 +129,7 @@ export class LocalPipeline {
         videoUrl: this.deps.storage.videoUrl(options.baseUrl, guide.id),
         cookbook: generated.cookbook,
         leetcode: generated.leetcode,
+        tutorial: generated.tutorial,
         errorMessage: undefined,
       });
     } catch (error) {
@@ -153,7 +154,7 @@ export class LocalPipeline {
     storage.ensureFramesDir(guide.id);
     const fallbackJpeg = path.join(
       placeholdersDir,
-      guide.template === 'cookbook' ? 'cookbook.jpg' : 'leetcode.jpg'
+      TEMPLATE_PLACEHOLDER_FILE[guide.template]
     );
     const rawPath = storage.rawFilePath(guide.s3Key);
     const frames: ExtractedVideoFrame[] = [];

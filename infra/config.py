@@ -45,7 +45,7 @@ LAMBDA_ENTRY_FILES = {
     "finalize": "src/aws/lambda/finalize.ts",
     "fail": "src/aws/lambda/fail.ts",
 }
-PLACEHOLDER_FILES = ("cookbook.jpg", "leetcode.jpg")
+PLACEHOLDER_FILES = ("cookbook.jpg", "leetcode.jpg", "tutorial.jpg")
 
 AMPLIFY_REPOSITORY_URL = "https://github.com/RxJP/ReelGuide"
 AMPLIFY_BRANCH = "main"

@@ -4,7 +4,7 @@
 # contains:
 #   - Dockerfile (this file)
 #   - index.mjs (esbuild bundle of backend/src/aws/lambda/extract-frames.ts)
-#   - assets/placeholders/{cookbook,leetcode}.jpg
+#   - assets/placeholders/{cookbook,leetcode,tutorial}.jpg
 #
 # Static FFmpeg/FFprobe binaries are copied from the mwader/static-ffmpeg
 # image because the AWS Lambda Node.js 20 base (Amazon Linux 2023) repositories

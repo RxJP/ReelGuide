@@ -11,7 +11,11 @@ import type { AppDeps } from '../deps.js';
 import { notFound } from '../errors.js';
 import { contentTypeForExtension } from '../utils.js';
 
-const PLACEHOLDER_FILES = new Set(['cookbook.jpg', 'leetcode.jpg']);
+const PLACEHOLDER_FILES = new Set([
+  'cookbook.jpg',
+  'leetcode.jpg',
+  'tutorial.jpg',
+]);
 const FRAME_FILE_PATTERN = /^[A-Za-z0-9._-]+$/;
 
 function serveImageFile(filePath: string): Response {

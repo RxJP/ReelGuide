@@ -66,6 +66,17 @@ export async function presentGuideForApi(
         ),
       }
     : undefined;
+  const tutorial = base.tutorial
+    ? {
+        ...base.tutorial,
+        steps: await Promise.all(
+          base.tutorial.steps.map(async (step) => ({
+            ...step,
+            frameUrl: await resolve(step.frameUrl),
+          }))
+        ),
+      }
+    : undefined;
 
   return {
     ...base,
@@ -74,5 +85,6 @@ export async function presentGuideForApi(
     ...(extractedFrames ? { extractedFrames } : {}),
     ...(cookbook ? { cookbook } : {}),
     ...(leetcode ? { leetcode } : {}),
+    ...(tutorial ? { tutorial } : {}),
   };
 }

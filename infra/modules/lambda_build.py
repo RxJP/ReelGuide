@@ -14,7 +14,7 @@ from typing import Any, Callable, TypeVar
 
 from botocore.exceptions import BotoCoreError, ClientError
 
-from config import DeployConfig, ZIP_LAMBDA_KEYS
+from config import DeployConfig, PLACEHOLDER_FILES, ZIP_LAMBDA_KEYS
 
 from . import ecr
 from .common import LogFn, client_error_code, emit, sha256_b64, sha256_hex
@@ -156,7 +156,7 @@ def stage_extract_context(
     (context_dir / "assets" / "placeholders").mkdir(parents=True, exist_ok=True)
     shutil.copy2(config.dockerfile, context_dir / "Dockerfile")
     shutil.copy2(bundle, context_dir / "index.mjs")
-    for file_name in ("cookbook.jpg", "leetcode.jpg"):
+    for file_name in PLACEHOLDER_FILES:
         source = config.placeholders_dir / file_name
         if not source.exists():
             raise FileNotFoundError(f"Placeholder image missing: {source}")

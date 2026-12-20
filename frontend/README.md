@@ -1,6 +1,6 @@
 # ReelGuide Frontend
 
-Next.js 15 App Router frontend for ReelGuide — turns narrated cooking and programming videos into structured editorial cookbooks and interactive LeetCode guides.
+Next.js 15 App Router frontend for ReelGuide — turns narrated cooking, programming, and general tutorial videos into structured editorial cookbooks, interactive LeetCode guides, and step-by-step field guides.
 
 The frontend talks to the local ReelGuide backend (`../backend`, default `http://localhost:3001`) through `lib/api-client.ts`. There is no `localStorage` guide store; guides, uploads, frames, and playback all come from the backend API.
 
@@ -46,6 +46,7 @@ npm run dev
 | `components/ExploreClient.tsx` | Public Explore gallery with category filters, loading/error/empty states |
 | `components/MyGuidesClient.tsx` | Owner library with status filters, retry, delete |
 | `components/GuideDetailClient.tsx` | Guide fetch, ownership checks, visibility toggle, delete |
+| `components/TutorialGuideView.tsx` | General tutorial layout: overview, key takeaways, timestamped steps, and tips |
 | `components/VideoCompanionPlayer.tsx` | Plays `guide.videoUrl` (Range-capable local backend or presigned S3 URL) |
 
 ## Environment variables
@@ -86,4 +87,4 @@ python3 infra/deploy_frontend.py deploy --stage dev --yes
 
 The script creates/updates the app and branch, starts a `RELEASE` job (or waits for an auto-triggered pending/running job), polls until completion, records the app ID/branch/default domain/frontend URL in state, and you then re-run `infra/deploy.py apply` so the Amplify origin is included in API Gateway, Lambda, and S3 CORS (persisted automatically on future applies). See `infra/README.md` for details, status/delete commands, and the `AMPLIFY_GITHUB_TOKEN` requirement for first-time app creation (rotate the token after deployment).
 
-Sample clips for the upload presets live in `public/samples/` and are generated from the backend placeholder images with FFmpeg.
+Sample clips for the upload presets live in `public/samples/` (`sample-cooking.mp4`, `sample-leetcode.mp4`, `sample-tutorial.mp4`) and are generated from the backend placeholder images with FFmpeg. The General template card uses `public/images/general_tutorial.jpg`.

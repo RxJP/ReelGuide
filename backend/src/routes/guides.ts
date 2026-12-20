@@ -21,6 +21,8 @@ import {
 import {
   LANGUAGE_LABELS,
   STATUS_LABELS,
+  TEMPLATE_CATEGORY,
+  TEMPLATE_PLACEHOLDER_FILE,
   type GuideTemplate,
   type StoredGuideRecord,
 } from '../types.js';
@@ -87,13 +89,42 @@ async function startPipelineOrFail(
   }
 }
 
+const TEMPLATE_CARD_STYLE: Record<
+  GuideTemplate,
+  Pick<
+    StoredGuideRecord,
+    'exploreAspect' | 'exploreCardTone' | 'myGuidesTone'
+  >
+> = {
+  cookbook: {
+    exploreAspect: '3/4',
+    exploreCardTone: 'default',
+    myGuidesTone: 'default',
+  },
+  leetcode: {
+    exploreAspect: '4/3',
+    exploreCardTone: 'butter',
+    myGuidesTone: 'butter',
+  },
+  tutorial: {
+    exploreAspect: '4/3',
+    exploreCardTone: 'pink',
+    myGuidesTone: 'cream-low',
+  },
+};
+
 function defaultSummary(
   template: GuideTemplate,
   videoFileName: string
 ): string {
-  return template === 'cookbook'
-    ? `Extracted from ${videoFileName} — timestamped ingredients, culinary prep stages, and chef margin notes.`
-    : `Extracted from ${videoFileName} — structured problem statement, algorithm intuition, extracted code, and complexity analysis.`;
+  switch (template) {
+    case 'cookbook':
+      return `Extracted from ${videoFileName} — timestamped ingredients, culinary prep stages, and chef margin notes.`;
+    case 'leetcode':
+      return `Extracted from ${videoFileName} — structured problem statement, algorithm intuition, extracted code, and complexity analysis.`;
+    case 'tutorial':
+      return `Extracted from ${videoFileName} — clear overview, key takeaways, timestamped walkthrough steps, and practical tips.`;
+  }
 }
 
 export function registerGuideRoutes(app: Hono, deps: AppDeps): void {
@@ -184,10 +215,9 @@ export function registerGuideRoutes(app: Hono, deps: AppDeps): void {
         ? `${metadata.width}×${metadata.height} ${ext}`
         : body.videoResolution || `1280×720 ${ext}`;
 
-    const category: StoredGuideRecord['category'] =
-      body.template === 'cookbook' ? 'cooking' : 'programming';
-    const placeholderFile =
-      body.template === 'cookbook' ? 'cookbook.jpg' : 'leetcode.jpg';
+    const category = TEMPLATE_CATEGORY[body.template];
+    const placeholderFile = TEMPLATE_PLACEHOLDER_FILE[body.template];
+    const cardStyle = TEMPLATE_CARD_STYLE[body.template];
     const baseUrl = resolveBaseUrl(c, deps.config);
     const now = new Date();
 
@@ -205,9 +235,7 @@ export function registerGuideRoutes(app: Hono, deps: AppDeps): void {
       createdAtLabel: formatDateLabel(now),
       uploadedAgoLabel: 'Just now',
       coverImage: deps.storage.placeholderUrl(baseUrl, placeholderFile),
-      exploreAspect: body.template === 'cookbook' ? '3/4' : '4/3',
-      exploreCardTone: body.template === 'cookbook' ? 'default' : 'butter',
-      myGuidesTone: body.template === 'cookbook' ? 'default' : 'butter',
+      ...cardStyle,
       language: body.language,
       languageDisplay: LANGUAGE_LABELS[body.language],
       videoFileName,

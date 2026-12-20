@@ -23,7 +23,7 @@ interface GuideToolbarProps {
   isVisibilityBusy?: boolean;
   isDeleteBusy?: boolean;
   actionError?: string | null;
-  variant: 'cookbook' | 'leetcode';
+  variant: 'cookbook' | 'leetcode' | 'tutorial';
 }
 
 export function GuideToolbar({
@@ -51,11 +51,20 @@ export function GuideToolbar({
   const visibilityButtonClass =
     'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed';
 
+  const visibilityIconClass =
+    variant === 'cookbook'
+      ? 'text-light-success'
+      : variant === 'tutorial'
+        ? 'text-light-accent-burgundy'
+        : 'text-light-accent-olive';
+
   return (
     <div className="no-print">
       <div
         className={`flex flex-wrap items-center justify-between gap-4 border-b border-light-outline-variant ${
-          variant === 'cookbook' ? 'pb-4' : 'pb-6 mb-8'
+          variant === 'cookbook' || variant === 'tutorial'
+            ? 'pb-4'
+            : 'pb-6 mb-8'
         }`}
       >
         <Link
@@ -82,11 +91,7 @@ export function GuideToolbar({
             >
               {isPublic ? (
                 <Globe
-                  className={`w-4 h-4 ${
-                    variant === 'cookbook'
-                      ? 'text-light-success'
-                      : 'text-light-accent-olive'
-                  }`}
+                  className={`w-4 h-4 ${visibilityIconClass}`}
                   aria-hidden="true"
                 />
               ) : (
@@ -164,7 +169,9 @@ export function GuideToolbar({
         <div
           role="alert"
           className={`${
-            variant === 'cookbook' ? 'mt-4' : 'mb-4'
+            variant === 'cookbook' || variant === 'tutorial'
+              ? 'mt-4'
+              : 'mb-4'
           } px-4 py-3 rounded-sm bg-light-error-container border border-light-error font-body text-sm text-light-on-error-container`}
         >
           {actionError}

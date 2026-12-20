@@ -21,6 +21,17 @@ test('fallbackPlan spreads moments across the clip with template labels', () => 
   const leetcode = fallbackPlan(60, 'leetcode', 2);
   assert.equal(leetcode.moments.length, 2);
   assert.match(leetcode.moments[0]!.label, /Problem/i);
+
+  const tutorial = fallbackPlan(60, 'tutorial');
+  assert.equal(tutorial.moments.length, 4);
+  assert.match(tutorial.moments[0]!.label, /Overview/i);
+  assert.match(tutorial.moments[2]!.label, /Key detail/i);
+  assert.match(tutorial.moments[3]!.label, /Wrap-up/i);
+  assert.deepEqual(tutorial.outline, [
+    'Overview & setup',
+    'Core walkthrough',
+    'Review & next steps',
+  ]);
 });
 
 test('normalizePlan clamps, sorts, spaces, dedupes IDs, and caps moments', () => {

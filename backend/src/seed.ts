@@ -11,6 +11,8 @@ import { LocalStorage } from './storage/local-storage.js';
 import {
   LANGUAGE_LABELS,
   STATUS_LABELS,
+  TEMPLATE_CATEGORY,
+  TEMPLATE_PLACEHOLDER_FILE,
   type ExtractedVideoFrame,
   type GuideTemplate,
   type StoredGuideRecord,
@@ -29,7 +31,6 @@ interface SeedDefinition {
   id: string;
   title: string;
   template: GuideTemplate;
-  placeholderFile: 'cookbook.jpg' | 'leetcode.jpg';
   videoFileName: string;
   notes: string;
   createdAt: string;
@@ -40,7 +41,6 @@ const SEED_DEFINITIONS: SeedDefinition[] = [
     id: 'homemade-ramen',
     title: 'The Art of Homemade Ramen',
     template: 'cookbook',
-    placeholderFile: 'cookbook.jpg',
     videoFileName: 'homemade_ramen_walkthrough.mp4',
     notes:
       'Rich pork bone broth, shoyu tare, and six-minute jammy eggs broken down into clear kitchen stages.',
@@ -50,13 +50,45 @@ const SEED_DEFINITIONS: SeedDefinition[] = [
     id: 'binary-search',
     title: 'Binary Search Without the Confusion',
     template: 'leetcode',
-    placeholderFile: 'leetcode.jpg',
     videoFileName: 'binary_search_walkthrough.mp4',
     notes:
       'A calm walkthrough of binary search invariants, midpoint handling, and off-by-one pitfalls.',
     createdAt: '2026-12-17T18:00:00.000Z',
   },
+  {
+    id: 'watercolor-basics',
+    title: 'A Beginner’s Guide to Watercolor Sketching',
+    template: 'tutorial',
+    videoFileName: 'watercolor_basics_tutorial.mp4',
+    notes:
+      'A calm, practical walkthrough of supplies, warm-up strokes, and a first wash you can repeat at home.',
+    createdAt: '2026-12-18T18:00:00.000Z',
+  },
 ];
+
+const SEED_CARD_STYLE: Record<
+  GuideTemplate,
+  Pick<
+    StoredGuideRecord,
+    'exploreAspect' | 'exploreCardTone' | 'myGuidesTone'
+  >
+> = {
+  cookbook: {
+    exploreAspect: '3/4',
+    exploreCardTone: 'cream-low',
+    myGuidesTone: 'default',
+  },
+  leetcode: {
+    exploreAspect: '4/3',
+    exploreCardTone: 'butter',
+    myGuidesTone: 'butter',
+  },
+  tutorial: {
+    exploreAspect: '4/3',
+    exploreCardTone: 'pink',
+    myGuidesTone: 'cream-low',
+  },
+};
 
 function sanitizeUserId(raw: string): string {
   const cleaned = raw
@@ -129,9 +161,10 @@ async function main(): Promise<void> {
       continue;
     }
 
+    const placeholderFile = TEMPLATE_PLACEHOLDER_FILE[definition.template];
     const placeholderPath = path.join(
       config.placeholdersDir,
-      definition.placeholderFile
+      placeholderFile
     );
     if (!existsSync(placeholderPath)) {
       throw new Error(
@@ -156,7 +189,7 @@ async function main(): Promise<void> {
       'MP4';
     const videoResolution = `${width}×${height} ${extension}`;
     const videoFileSizeLabel = formatBytes(statSync(rawPath).size);
-    const placeholderUrl = `${baseUrl}/api/assets/placeholders/${definition.placeholderFile}`;
+    const placeholderUrl = `${baseUrl}/api/assets/placeholders/${placeholderFile}`;
 
     storage.ensureFramesDir(definition.id);
     const frames: ExtractedVideoFrame[] = [];
@@ -194,7 +227,7 @@ async function main(): Promise<void> {
       title: definition.title,
       summary: generated.summary,
       template: definition.template,
-      category: definition.template === 'cookbook' ? 'cooking' : 'programming',
+      category: TEMPLATE_CATEGORY[definition.template],
       status: 'completed',
       statusLabel: STATUS_LABELS.completed,
       isPublic: true,
@@ -203,10 +236,7 @@ async function main(): Promise<void> {
       createdAtLabel: formatDateLabel(createdDate),
       uploadedAgoLabel: 'Seeded demo',
       coverImage: frames[0]?.dataUrl || placeholderUrl,
-      exploreAspect: definition.template === 'cookbook' ? '3/4' : '4/3',
-      exploreCardTone:
-        definition.template === 'cookbook' ? 'cream-low' : 'butter',
-      myGuidesTone: definition.template === 'cookbook' ? 'default' : 'butter',
+      ...SEED_CARD_STYLE[definition.template],
       language: 'en-US',
       languageDisplay: LANGUAGE_LABELS['en-US'],
       videoFileName: definition.videoFileName,
@@ -215,6 +245,7 @@ async function main(): Promise<void> {
       extractedFrames: frames,
       cookbook: generated.cookbook,
       leetcode: generated.leetcode,
+      tutorial: generated.tutorial,
       videoUrl: `${baseUrl}/api/assets/${definition.id}/video`,
       ownerId,
       createdAt: definition.createdAt,

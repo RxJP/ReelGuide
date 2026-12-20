@@ -1,12 +1,13 @@
 # ReelGuide
 
-ReelGuide turns narrated cooking and programming videos into structured editorial guides — timestamped cookbook recipes or interactive LeetCode-style walkthroughs — with video playback linked to moments in the guide.
+ReelGuide turns narrated cooking, programming, and general tutorial videos into structured editorial guides — timestamped cookbook recipes, interactive LeetCode-style walkthroughs, or step-by-step field guides — with video playback linked to moments in the guide.
 
 The project runs **locally with zero AWS account required** (default), and includes an optional **AWS deployment path** (Cognito, S3 with presigned URLs, DynamoDB, Step Functions, Transcribe, Bedrock, and an FFmpeg Lambda container) built with boto3-only scripts.
 
 ## Architecture at a glance
 
 - **Local Tier 1 (default):** Hono/TypeScript backend (`backend/`) + Next.js 15 App Router frontend (`frontend/`). Local JSON store, filesystem uploads/assets, local bearer auth, and an asynchronous two-phase pipeline with real FFmpeg frame extraction and deterministic fallbacks.
+- **Three guide templates:** `cookbook` (Cooking), `leetcode` (Programming), and `tutorial` (General) — each with its own editorial layout, placeholder artwork, category filter, and deterministic/AI-generated content shape.
 - **AWS mode (opt-in, via `infra/`):** API Lambda behind API Gateway HTTP API, DynamoDB + GSIs, private S3 raw/assets buckets with presigned URLs, Cognito ID-token auth, Step Functions state machine + stage Lambdas, Bedrock planning/multimodal generation, Transcribe (fixture fallback by default), and an ECR-hosted FFmpeg container Lambda.
 - **Two-phase pipeline:** transcript → planning pass selects key moments → extract frames at those moments → multimodal synthesis combining frames + transcript/context into the final guide. Status order: `uploaded → transcribing → planning → extracting_frames → generating → completed` (or `failed`, with retry).
 
@@ -119,7 +120,7 @@ The script will:
 
 1. Install missing `backend/` and `frontend/` npm dependencies.
 2. Create `frontend/.env.local` with local API URL + dev auth defaults if missing.
-3. Seed demo guides (`homemade-ramen`, `binary-search`) unless `SKIP_SEED=1`.
+3. Seed demo guides (`homemade-ramen`, `binary-search`, `watercolor-basics`) unless `SKIP_SEED=1`.
 4. Start the backend and wait for `GET /api/health`.
 5. Start the Next.js frontend and shut both processes down cleanly on Ctrl+C.
 

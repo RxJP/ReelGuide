@@ -26,6 +26,7 @@ import { createFinalizeHandler } from '../src/aws/lambda/finalize.js';
 import { createGenerateGuideHandler } from '../src/aws/lambda/generate.js';
 import { createPlanMomentsHandler } from '../src/aws/lambda/plan-moments.js';
 import { createTranscribeHandler } from '../src/aws/lambda/transcribe.js';
+import { placeholderFileFor } from '../src/aws/stage-common.js';
 import { buildGeneratedContent } from '../src/pipeline/content.js';
 import { fallbackPlan } from '../src/pipeline/plan.js';
 import type { PipelineRunner } from '../src/store/types.js';
@@ -303,6 +304,171 @@ test('stage handlers run the two-phase flow end to end with fake AWS adapters', 
     const failedGuide = await store.get(guideId);
     assert.equal(failedGuide?.status, 'failed');
     assert.equal(failedGuide?.errorMessage, 'Bedrock stage exploded');
+  } finally {
+    rmSync(workDir, { recursive: true, force: true });
+  }
+});
+
+test('stage handlers persist tutorial content and resolve tutorial placeholder', async () => {
+  const workDir = mkdtempSync(path.join(tmpdir(), 'reelguide-tutorial-handlers-'));
+  try {
+    const videoPath = path.join(workDir, 'tutorial.mp4');
+    execFileSync(
+      'ffmpeg',
+      [
+        '-y',
+        '-loglevel',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'testsrc=duration=2:size=320x240:rate=10',
+        '-pix_fmt',
+        'yuv420p',
+        videoPath,
+      ],
+      { timeout: 30_000 }
+    );
+
+    const dataDir = path.join(workDir, 'data');
+    const placeholdersDir = path.resolve('assets/placeholders');
+    const local = new LocalStorage({
+      dataDir,
+      secret: 'secret',
+      uploadUrlTtlMs: 60000,
+      maxUploadBytes: 1024 * 1024,
+    });
+    const storage = new TestStorage(local, placeholdersDir);
+    const store = new JsonGuideStore(path.join(dataDir, 'guides.json'));
+    const guideId = 'guide_tutorial';
+    const s3Key = local.buildS3Key('alice', guideId, 'tutorial.mp4');
+    const rawPath = local.rawFilePath(s3Key);
+    mkdirSync(path.dirname(rawPath), { recursive: true });
+    copyFileSync(videoPath, rawPath);
+    const base = makeGuide(guideId, s3Key);
+    await store.create({
+      ...base,
+      title: 'Watercolor Basics',
+      template: 'tutorial',
+      category: 'general',
+      coverImage: 'https://api.test/api/assets/placeholders/tutorial.jpg',
+      exploreAspect: '4/3',
+      exploreCardTone: 'pink',
+      myGuidesTone: 'cream-low',
+    });
+
+    assert.equal(placeholderFileFor('tutorial'), 'tutorial.jpg');
+    assert.ok(
+      (await storage.getPlaceholderBytes('tutorial.jpg')).byteLength > 500
+    );
+
+    const plan = fallbackPlan(2, 'tutorial', 3);
+    const extractFrames = createExtractFramesHandler(() => ({
+      store,
+      storage,
+      maxFrames: 10,
+      placeholderDir: placeholdersDir,
+    }));
+    const extractOut = await extractFrames({
+      guideId,
+      baseUrl: 'https://api.test',
+      plan,
+    });
+    assert.equal(extractOut.frames.length, 3);
+    assert.match(extractOut.coverUrl, /\/cover\.jpg$/);
+
+    const transcript = buildFixtureTranscript({
+      guideId,
+      s3Key,
+      videoFileName: 'tutorial.mp4',
+      languageCode: 'en-US',
+      template: 'tutorial',
+      durationSeconds: 2,
+      title: 'Watercolor Basics',
+    });
+    let generatorSawTutorialPlan = false;
+    const generator: GuideGenerator = {
+      async generate(input) {
+        generatorSawTutorialPlan =
+          input.template === 'tutorial' &&
+          input.plan.moments[0]?.label === 'Overview & setup';
+        const content = buildGroundedContent(
+          {
+            summary: 'Tutorial model summary',
+            tutorial: {
+              headlinePrefix: 'Watercolor',
+              headlineItalic: 'Basics',
+              contentSummary: 'Calm overview.',
+              estimatedTime: '10 mins',
+              level: 'Beginner',
+              keyTakeaways: ['Prepare paper', 'Practice washes'],
+              steps: [
+                {
+                  sectionTag: 'Setup',
+                  title: 'Gather supplies',
+                  description: 'Lay out brushes.',
+                  momentId: input.plan.moments[1]?.id ?? 'm2',
+                  chapter: '01 · Setup',
+                },
+              ],
+              tipQuote: 'Go slow.',
+              notes: [
+                { label: 'Paper tip', tone: 'pink', text: 'Use cold press.' },
+              ],
+            },
+          },
+          {
+            title: input.title,
+            template: input.template,
+            notes: input.notes,
+            durationSeconds: input.durationSeconds,
+            videoFileName: input.videoFileName,
+            videoResolution: input.videoResolution,
+            languageDisplay: input.languageDisplay,
+            plan: input.plan,
+            frames: input.frames,
+            placeholderUrl: input.placeholderUrl,
+          }
+        );
+        if (!content) throw new Error('no tutorial content');
+        return { content, usedFallback: false, modelId: 'fake-model' };
+      },
+    };
+    const generate = createGenerateGuideHandler(() => ({
+      store,
+      storage,
+      generator,
+      maxFrames: 8,
+    }));
+    const generateOut = await generate({
+      guideId,
+      baseUrl: 'https://api.test',
+      transcript,
+      plan: extractOut.plan,
+      frames: extractOut.frames,
+    });
+    assert.equal(generatorSawTutorialPlan, true);
+    assert.equal(generateOut.usedFallback, false);
+    assert.equal((await store.get(guideId))?.status, 'generating');
+    assert.equal(
+      (await store.get(guideId))?.tutorial?.steps[0]?.seekSeconds,
+      extractOut.frames[1]?.seconds
+    );
+
+    const finalize = createFinalizeHandler(() => ({ store }));
+    const finalized = await finalize(generateOut);
+    assert.equal(finalized.status, 'completed');
+    const completed = await store.get(guideId);
+    assert.equal(completed?.status, 'completed');
+    assert.equal(completed?.summary, 'Tutorial model summary');
+    assert.ok(completed?.tutorial);
+    assert.equal(completed?.tutorial?.keyTakeaways.length, 2);
+    assert.equal(
+      completed?.tutorial?.steps[0]?.frameUrl,
+      extractOut.frames[1]?.dataUrl
+    );
+    assert.equal(completed?.cookbook, undefined);
+    assert.equal(completed?.leetcode, undefined);
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }

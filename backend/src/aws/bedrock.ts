@@ -12,6 +12,9 @@ import {
   type GuidePlan,
   type GuideTemplate,
   type LeetCodeGuideContent,
+  type TutorialGuideContent,
+  type TutorialNote,
+  type TutorialStep,
 } from '../types.js';
 import {
   buildGeneratedContent,
@@ -285,6 +288,12 @@ const modelCookbookStepSchema = z.object({
   layout: z.enum(['text-left', 'frame-left', 'full-plate']).optional(),
 });
 
+const modelGuideNoteSchema = z.object({
+  label: z.string().trim().min(1).max(60),
+  tone: z.enum(['cream', 'pink']).optional(),
+  text: z.string().trim().min(1).max(400),
+});
+
 const modelCookbookSchema = z.object({
   headlinePrefix: z.string().trim().max(80).optional(),
   headlineItalic: z.string().trim().max(80).optional(),
@@ -295,16 +304,7 @@ const modelCookbookSchema = z.object({
   yieldNote: z.string().trim().max(160).optional(),
   keyComponentNote: z.string().trim().max(300).optional(),
   chefQuote: z.string().trim().max(400).optional(),
-  chefNotes: z
-    .array(
-      z.object({
-        label: z.string().trim().min(1).max(60),
-        tone: z.enum(['cream', 'pink']).optional(),
-        text: z.string().trim().min(1).max(400),
-      })
-    )
-    .max(4)
-    .optional(),
+  chefNotes: z.array(modelGuideNoteSchema).max(4).optional(),
   ingredients: z.array(modelCookbookIngredientSchema).min(1).max(12),
   steps: z.array(modelCookbookStepSchema).min(1).max(10),
 });
@@ -332,10 +332,31 @@ const modelLeetcodeSchema = z.object({
   pitfalls: z.array(z.string().trim().min(1).max(240)).max(6).default([]),
 });
 
+const modelTutorialStepSchema = z.object({
+  sectionTag: z.string().trim().max(40).optional(),
+  title: z.string().trim().min(1).max(140),
+  description: z.string().trim().min(1).max(600),
+  momentId: z.string().trim().max(32).optional(),
+  chapter: z.string().trim().max(80).optional(),
+});
+
+const modelTutorialSchema = z.object({
+  headlinePrefix: z.string().trim().max(80).optional(),
+  headlineItalic: z.string().trim().max(80).optional(),
+  contentSummary: z.string().trim().max(600).optional(),
+  estimatedTime: z.string().trim().max(32).optional(),
+  level: z.string().trim().max(40).optional(),
+  keyTakeaways: z.array(z.string().trim().min(1).max(240)).min(1).max(6),
+  steps: z.array(modelTutorialStepSchema).min(1).max(10),
+  tipQuote: z.string().trim().max(400).optional(),
+  notes: z.array(modelGuideNoteSchema).max(4).optional(),
+});
+
 export const modelGuideOutputSchema = z.object({
   summary: z.string().trim().min(1).max(900).optional(),
   cookbook: modelCookbookSchema.optional(),
   leetcode: modelLeetcodeSchema.optional(),
+  tutorial: modelTutorialSchema.optional(),
 });
 
 export type ModelGuideOutput = z.infer<typeof modelGuideOutputSchema>;
@@ -562,6 +583,65 @@ export function buildGroundedContent(
     };
   }
 
+  if (input.template === 'tutorial') {
+    const model = raw.tutorial;
+    const defaults = base.tutorial;
+    if (!model || !defaults) return null;
+
+    const steps: TutorialStep[] = model.steps.map((step, index) => {
+      const grounded = resolve(step.momentId, index);
+      const fallbackStep = defaults.steps[index];
+      const sectionTag =
+        step.sectionTag || fallbackStep?.sectionTag || 'Walkthrough';
+      const stepNumber = String(index + 1).padStart(2, '0');
+      return {
+        stepNumber,
+        sectionTag,
+        title: step.title,
+        description: step.description,
+        seekTime: grounded.time,
+        seekSeconds: grounded.seconds,
+        chapter:
+          step.chapter ||
+          fallbackStep?.chapter ||
+          `${stepNumber} · ${sectionTag}`,
+        frameUrl: grounded.frameUrl,
+        progressPct: progressAt(grounded.seconds, input.durationSeconds),
+      };
+    });
+
+    const notes: TutorialNote[] =
+      model.notes && model.notes.length > 0
+        ? model.notes.map((note, index) => ({
+            label: note.label,
+            tone: note.tone ?? (index % 2 === 0 ? 'cream' : 'pink'),
+            text: note.text,
+          }))
+        : defaults.notes;
+
+    const tutorial: TutorialGuideContent = {
+      editionNumber: defaults.editionNumber,
+      kicker: defaults.kicker,
+      headlinePrefix: model.headlinePrefix || defaults.headlinePrefix,
+      headlineItalic: model.headlineItalic || defaults.headlineItalic,
+      summary: model.contentSummary || defaults.summary,
+      estimatedTime: model.estimatedTime || defaults.estimatedTime,
+      level: model.level || defaults.level,
+      keyTakeaways:
+        model.keyTakeaways.length > 0
+          ? model.keyTakeaways
+          : defaults.keyTakeaways,
+      steps,
+      tipQuote: model.tipQuote || defaults.tipQuote,
+      notes,
+    };
+
+    return {
+      summary: raw.summary || input.notes?.trim() || base.summary,
+      tutorial,
+    };
+  }
+
   const model = raw.leetcode;
   const defaults = base.leetcode;
   if (!model || !defaults) return null;
@@ -634,6 +714,28 @@ export interface PlanRequest {
   maxMoments: number;
 }
 
+function templateLabel(template: GuideTemplate): string {
+  switch (template) {
+    case 'cookbook':
+      return 'Cookbook (cooking)';
+    case 'leetcode':
+      return 'LeetCode (coding)';
+    case 'tutorial':
+      return 'General tutorial';
+  }
+}
+
+function sectionName(template: GuideTemplate): string {
+  switch (template) {
+    case 'cookbook':
+      return 'cookbook';
+    case 'leetcode':
+      return 'leetcode';
+    case 'tutorial':
+      return 'tutorial';
+  }
+}
+
 export function buildPlanPrompt(input: PlanRequest): {
   system: string;
   prompt: string;
@@ -641,12 +743,13 @@ export function buildPlanPrompt(input: PlanRequest): {
   const system =
     'You plan key visual moments for an educational video-to-guide pipeline. ' +
     'You receive a timestamped transcript. Select the moments where the most important ' +
-    'on-screen information appears (ingredients/steps for cooking; diagrams/code for coding). ' +
+    'on-screen information appears (ingredients/steps for cooking; diagrams/code for coding; ' +
+    'demonstrations/examples for general tutorials). ' +
     'Respond with strict JSON only, no markdown, using this exact shape: ' +
     '{"outline":["..."],"moments":[{"id":"m1","seconds":12.5,"label":"...","looksFor":"..."}]}';
   const prompt = [
     `Title: ${input.title}`,
-    `Template: ${input.template === 'cookbook' ? 'Cookbook (cooking)' : 'LeetCode (coding)'}`,
+    `Template: ${templateLabel(input.template)}`,
     `Language: ${input.languageDisplay}`,
     `Duration: ${input.durationSeconds} seconds`,
     `Video: ${input.videoFileName}`,
@@ -683,24 +786,34 @@ function generationSystemPrompt(template: GuideTemplate): string {
     'When referencing a visual moment, use the supplied momentId (m1, m2, ...); never invent ' +
     'timestamps or URLs. Clearly separate what is observed in frames from what is inferred. ' +
     'Respond with strict JSON only, no markdown.';
-  if (template === 'cookbook') {
-    return (
-      `${common} For cookbook guides return: ` +
-      '{"summary":"one paragraph", "cookbook":{"headlinePrefix":"","headlineItalic":"",' +
-      '"contentSummary":"","prepTime":"","cookTime":"","servings":"","yieldNote":"",' +
-      '"keyComponentNote":"","chefQuote":"","chefNotes":[{"label":"","tone":"cream|pink","text":""}],' +
-      '"ingredients":[{"quantity":"","unit":"","name":"","note":"","momentId":"m1","chapter":""}],' +
-      '"steps":[{"sectionTag":"","title":"","description":"","momentId":"m1","chapter":"","layout":"text-left|frame-left|full-plate"}]}}'
-    );
+  switch (template) {
+    case 'cookbook':
+      return (
+        `${common} For cookbook guides return: ` +
+        '{"summary":"one paragraph", "cookbook":{"headlinePrefix":"","headlineItalic":"",' +
+        '"contentSummary":"","prepTime":"","cookTime":"","servings":"","yieldNote":"",' +
+        '"keyComponentNote":"","chefQuote":"","chefNotes":[{"label":"","tone":"cream|pink","text":""}],' +
+        '"ingredients":[{"quantity":"","unit":"","name":"","note":"","momentId":"m1","chapter":""}],' +
+        '"steps":[{"sectionTag":"","title":"","description":"","momentId":"m1","chapter":"","layout":"text-left|frame-left|full-plate"}]}}'
+      );
+    case 'tutorial':
+      return (
+        `${common} For general tutorial guides return: ` +
+        '{"summary":"one paragraph", "tutorial":{"headlinePrefix":"","headlineItalic":"",' +
+        '"contentSummary":"","estimatedTime":"","level":"","keyTakeaways":["..."],' +
+        '"steps":[{"sectionTag":"","title":"","description":"","momentId":"m1","chapter":""}],' +
+        '"tipQuote":"","notes":[{"label":"","tone":"cream|pink","text":""}]}}'
+      );
+    case 'leetcode':
+      return (
+        `${common} For LeetCode guides return: ` +
+        '{"summary":"one paragraph", "leetcode":{"difficulty":"Easy|Medium|Hard","topicTag":"",' +
+        '"languageLabel":"","problemStatement":"","approachSummary":"","keyInsight":"",' +
+        '"timeComplexity":"","spaceComplexity":"","codeFileName":"","codeMomentId":"m1",' +
+        '"codeSnippet":"complete solution code","edgeCases":[""],"pitfalls":[""],' +
+        '"steps":[{"title":"","description":"","momentId":"m1"}]}}'
+      );
   }
-  return (
-    `${common} For LeetCode guides return: ` +
-    '{"summary":"one paragraph", "leetcode":{"difficulty":"Easy|Medium|Hard","topicTag":"",' +
-    '"languageLabel":"","problemStatement":"","approachSummary":"","keyInsight":"",' +
-    '"timeComplexity":"","spaceComplexity":"","codeFileName":"","codeMomentId":"m1",' +
-    '"codeSnippet":"complete solution code","edgeCases":[""],"pitfalls":[""],' +
-    '"steps":[{"title":"","description":"","momentId":"m1"}]}}'
-  );
 }
 
 export function buildGenerationPrompt(request: GenerationRequest): string {
@@ -717,7 +830,7 @@ export function buildGenerationPrompt(request: GenerationRequest): string {
       : '(none)';
   return [
     `Title: ${request.title}`,
-    `Template: ${request.template === 'cookbook' ? 'cookbook' : 'leetcode'}`,
+    `Template: ${templateLabel(request.template)}`,
     `Duration: ${request.durationSeconds} seconds · Resolution: ${request.videoResolution} · Language: ${request.languageDisplay}`,
     `Video: ${request.videoFileName}`,
     request.notes ? `Creator notes: ${request.notes}` : '',
@@ -729,8 +842,8 @@ export function buildGenerationPrompt(request: GenerationRequest): string {
     'Transcript:',
     transcriptLines(request.transcript) || request.transcript.text,
     '',
-    'Use the attached frames as visual evidence. Every ingredient/step (cookbook) or step/code block (leetcode) ' +
-      'must reference a supplied momentId when visual evidence is involved.',
+    'Use the attached frames as visual evidence. Every ingredient/step (cookbook), step/code block (leetcode), ' +
+      'or step/takeaway (general tutorial) must reference a supplied momentId when visual evidence is involved.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -938,7 +1051,7 @@ export class BedrockGuideGenerator implements GuideGenerator {
         );
         if (!grounded) {
           throw new Error(
-            `missing ${input.template === 'cookbook' ? 'cookbook' : 'leetcode'} section`
+            `missing ${sectionName(input.template)} section`
           );
         }
         return {

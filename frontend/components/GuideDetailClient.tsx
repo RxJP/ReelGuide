@@ -14,6 +14,7 @@ import { useCurrentUser } from '@/lib/auth';
 import { useGuide } from '@/lib/use-guides';
 import { CookbookGuideView } from './CookbookGuideView';
 import { LeetCodeGuideView } from './LeetCodeGuideView';
+import { TutorialGuideView } from './TutorialGuideView';
 
 interface GuideMessageProps {
   title: string;
@@ -162,7 +163,11 @@ export function GuideDetailClient({ guideId }: { guideId: string }) {
   }
 
   const hasContent =
-    guide.template === 'leetcode' ? Boolean(guide.leetcode) : Boolean(guide.cookbook);
+    guide.template === 'leetcode'
+      ? Boolean(guide.leetcode)
+      : guide.template === 'tutorial'
+        ? Boolean(guide.tutorial)
+        : Boolean(guide.cookbook);
 
   if (!hasContent) {
     return (
@@ -227,6 +232,10 @@ export function GuideDetailClient({ guideId }: { guideId: string }) {
 
   if (guide.template === 'leetcode' && guide.leetcode) {
     return <LeetCodeGuideView {...sharedProps} />;
+  }
+
+  if (guide.template === 'tutorial' && guide.tutorial) {
+    return <TutorialGuideView {...sharedProps} />;
   }
 
   return <CookbookGuideView {...sharedProps} />;

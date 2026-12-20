@@ -83,6 +83,35 @@ function fixtureSegments(
       },
     ];
   }
+  if (input.template === 'tutorial') {
+    return [
+      {
+        startFraction: 0,
+        endFraction: 0.2,
+        text: `Welcome. In this tutorial we'll walk through ${title}. First, let's clarify the goal and what you'll need before we begin.`,
+      },
+      {
+        startFraction: 0.2,
+        endFraction: 0.42,
+        text: 'Set up your workspace and gather the core materials. Taking a moment to prepare now keeps the main walkthrough calm and easy to follow.',
+      },
+      {
+        startFraction: 0.42,
+        endFraction: 0.66,
+        text: 'Now for the core demonstration. Follow along one action at a time, pausing whenever you need to compare your progress with the screen.',
+      },
+      {
+        startFraction: 0.66,
+        endFraction: 0.86,
+        text: 'Here is the key detail to pay attention to. Small adjustments at this stage make the final result cleaner and more reliable.',
+      },
+      {
+        startFraction: 0.86,
+        endFraction: 1,
+        text: 'To wrap up, review your result against the checklist, note any questions, and try applying the same approach to your own project.',
+      },
+    ];
+  }
   return [
     {
       startFraction: 0,

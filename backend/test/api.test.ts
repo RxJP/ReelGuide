@@ -25,6 +25,7 @@ let sampleVideoSize = 0;
 let aliceCookbookId = '';
 let bobLeetcodeId = '';
 let bobLeetcodeS3Key = '';
+let carolTutorialId = '';
 
 interface JsonResult {
   res: Response;
@@ -94,7 +95,7 @@ async function presignAndUpload(
 
 async function createGuide(
   user: string,
-  template: 'cookbook' | 'leetcode',
+  template: 'cookbook' | 'leetcode' | 'tutorial',
   title: string
 ): Promise<{
   upload: { uploadUrl: string; s3Key: string; guideId: string };
@@ -458,6 +459,97 @@ test('leetcode guide and explore / my-guides filters', async () => {
     headers: authHeaders('bob'),
   });
   assert.equal((bobFailed.body.items as unknown[]).length, 0);
+});
+
+test('tutorial guide: placeholder, pipeline, content, and general category filter', async () => {
+  const { upload, created } = await createGuide(
+    'carol',
+    'tutorial',
+    'A Beginner’s Guide to Watercolor Sketching'
+  );
+  carolTutorialId = created.id;
+
+  assert.equal(created.id, upload.guideId);
+  assert.equal(created.template, 'tutorial');
+  assert.equal(created.category, 'general');
+  assert.equal(created.exploreAspect, '4/3');
+  assert.equal(created.exploreCardTone, 'pink');
+  assert.equal(created.myGuidesTone, 'cream-low');
+  assert.match(
+    created.coverImage,
+    /\/api\/assets\/placeholders\/tutorial\.jpg$/
+  );
+
+  const placeholderRes = await fetch(
+    `${baseUrl}/api/assets/placeholders/tutorial.jpg`
+  );
+  assert.equal(placeholderRes.status, 200);
+  assert.equal(placeholderRes.headers.get('content-type'), 'image/jpeg');
+  assert.ok((await placeholderRes.arrayBuffer()).byteLength > 500);
+
+  const completed = await pollGuide(
+    carolTutorialId,
+    'carol',
+    (guide) => guide.status === 'completed'
+  );
+  assert.equal(completed.summary, 'Test notes');
+  assert.ok(completed.tutorial);
+  assert.equal(completed.tutorial.steps.length, 3);
+  assert.equal(completed.tutorial.keyTakeaways.length, 3);
+  assert.equal(completed.tutorial.notes.length, 2);
+  assert.equal(completed.extractedFrames.length, 4);
+  assert.equal(completed.cookbook, undefined);
+  assert.equal(completed.leetcode, undefined);
+  assert.equal(
+    completed.tutorial.steps[0].frameUrl,
+    completed.extractedFrames[0].dataUrl
+  );
+  assert.equal(
+    completed.tutorial.steps[0].seekSeconds,
+    completed.extractedFrames[0].seconds
+  );
+  assert.match(completed.tutorial.steps[0].seekTime, /^\d{2}:\d{2}$/);
+
+  const exploreGeneral = await jsonRequest(
+    '/api/guides/explore?category=general'
+  );
+  assert.equal(exploreGeneral.res.status, 200);
+  const generalIds = (
+    exploreGeneral.body.items as Array<{ id: string }>
+  ).map((item) => item.id);
+  assert.ok(generalIds.includes(carolTutorialId));
+  assert.ok(!generalIds.includes(aliceCookbookId));
+  assert.ok(!generalIds.includes(bobLeetcodeId));
+
+  const exploreCooking = await jsonRequest(
+    '/api/guides/explore?category=cooking'
+  );
+  assert.equal(
+    (exploreCooking.body.items as Array<{ id: string }>).some(
+      (item) => item.id === carolTutorialId
+    ),
+    false
+  );
+
+  const exploreProgramming = await jsonRequest(
+    '/api/guides/explore?category=programming'
+  );
+  assert.equal(
+    (exploreProgramming.body.items as Array<{ id: string }>).some(
+      (item) => item.id === carolTutorialId
+    ),
+    false
+  );
+
+  const carolLibrary = await jsonRequest('/api/guides', {
+    headers: authHeaders('carol'),
+  });
+  assert.equal(carolLibrary.res.status, 200);
+  assert.ok(
+    (carolLibrary.body.items as Array<{ id: string }>).some(
+      (item) => item.id === carolTutorialId
+    )
+  );
 });
 
 test('create validation, ownership, and duplicate protection', async () => {

@@ -43,6 +43,12 @@ const SAMPLE_PRESETS = {
     title: 'Sliding Window Maximum',
     template: 'leetcode' as GuideTemplate,
   },
+  tutorial: {
+    url: '/samples/sample-tutorial.mp4',
+    fileName: 'watercolor_basics_tutorial.mp4',
+    title: 'A Beginner’s Guide to Watercolor Sketching',
+    template: 'tutorial' as GuideTemplate,
+  },
 } as const;
 
 function resolveVideoContentType(file: File): AllowedContentType | null {
@@ -186,7 +192,9 @@ export function UploadClient() {
     }
   };
 
-  const loadSamplePreset = async (preset: 'cooking' | 'leetcode') => {
+  const loadSamplePreset = async (
+    preset: 'cooking' | 'leetcode' | 'tutorial'
+  ) => {
     if (isBusy) return;
     setUploadError(null);
     const config = SAMPLE_PRESETS[preset];
@@ -305,8 +313,8 @@ export function UploadClient() {
           </h1>
         </div>
         <p className="font-body text-[15px] leading-6 text-light-on-surface-variant max-w-sm">
-          Drop a narrated cooking clip or coding walkthrough. We transcribe,
-          extract key frames, and typeset your guide.
+          Drop a narrated cooking clip, coding walkthrough, or general
+          tutorial. We transcribe, extract key frames, and typeset your guide.
         </p>
       </div>
 
@@ -390,6 +398,15 @@ export function UploadClient() {
                 className="inline-flex items-center justify-center px-4 py-2.5 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 Try sample LeetCode clip
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void loadSamplePreset('tutorial')}
+                disabled={isBusy}
+                className="inline-flex items-center justify-center px-4 py-2.5 rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                Try sample tutorial clip
               </button>
             </div>
 
@@ -479,7 +496,7 @@ export function UploadClient() {
                   maxLength={200}
                   disabled={isSubmitting}
                   onChange={(e) => setGuideTitle(e.target.value)}
-                  placeholder="e.g. Crispy Sourdough Focaccia or Binary Search"
+                  placeholder="e.g. Crispy Sourdough Focaccia, Binary Search, or Watercolor Basics"
                   className="w-full px-3.5 py-2 rounded-sm bg-light-surface border border-light-outline-variant focus:border-light-primary text-light-on-surface font-body text-[15px] disabled:opacity-60"
                 />
               </div>
@@ -519,7 +536,7 @@ export function UploadClient() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Cookbook Template Card */}
             <label
               className={`cursor-pointer group block rounded-lg overflow-hidden transition-colors duration-150 ${
@@ -621,6 +638,67 @@ export function UploadClient() {
                 <span
                   className={`w-6 h-6 rounded-sm flex items-center justify-center shrink-0 mt-1 ${
                     template === 'leetcode'
+                      ? 'bg-light-primary text-light-on-primary'
+                      : 'bg-light-surface border border-light-outline-variant text-transparent'
+                  }`}
+                >
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                </span>
+              </div>
+            </label>
+
+            {/* General Tutorial Template Card */}
+            <label
+              className={`cursor-pointer group block rounded-lg overflow-hidden transition-colors duration-150 ${
+                template === 'tutorial'
+                  ? 'bg-light-accent-pink border-2 border-light-primary'
+                  : 'bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary'
+              }`}
+            >
+              <input
+                type="radio"
+                name="template"
+                value="tutorial"
+                checked={template === 'tutorial'}
+                disabled={isSubmitting}
+                onChange={() => setTemplate('tutorial')}
+                className="sr-only"
+              />
+              <div
+                className={`aspect-[16/9] overflow-hidden border-b ${
+                  template === 'tutorial'
+                    ? 'border-light-primary'
+                    : 'border-light-outline-variant'
+                }`}
+              >
+                <EditorialImage
+                  src="/images/general_tutorial.jpg"
+                  alt="Warm desk with an open notebook, pencil, tea, and small plant"
+                  fallbackTitle="General Tutorial Template"
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                />
+              </div>
+              <div className="p-6 flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded-sm bg-light-primary text-light-on-primary font-label text-xs font-semibold uppercase tracking-wider">
+                      General
+                    </span>
+                  </div>
+                  <p
+                    className={`font-headline text-2xl leading-[30px] font-semibold mt-1 ${
+                      template === 'tutorial'
+                        ? 'text-light-on-accent-pink'
+                        : 'text-light-on-surface'
+                    }`}
+                  >
+                    From demonstration to practical skill. Takeaways, steps,
+                    and tips.
+                  </p>
+                </div>
+                <span
+                  className={`w-6 h-6 rounded-sm flex items-center justify-center shrink-0 mt-1 ${
+                    template === 'tutorial'
                       ? 'bg-light-primary text-light-on-primary'
                       : 'bg-light-surface border border-light-outline-variant text-transparent'
                   }`}

@@ -226,6 +226,10 @@ test('S3Storage presigns, reads, uploads, copies, and deletes objects', async ()
     storage.placeholderUrl('ignored', 'cookbook.jpg'),
     'https://cdn.example/placeholders/cookbook.jpg'
   );
+  assert.equal(
+    storage.placeholderUrl('ignored', 'tutorial.jpg'),
+    'https://cdn.example/placeholders/tutorial.jpg'
+  );
 
   signedInput = undefined;
   assert.equal(
@@ -318,6 +322,31 @@ test('guide presenter rewrites stored asset URLs and deduplicates signing', asyn
       chefQuote: 'Quote',
       chefNotes: [],
     },
+    tutorial: {
+      editionNumber: 'Field Guide Edition',
+      kicker: 'Kicker',
+      headlinePrefix: 'Headline',
+      headlineItalic: 'Italic',
+      summary: 'Summary',
+      estimatedTime: '10 mins',
+      level: 'Beginner',
+      keyTakeaways: ['Takeaway'],
+      steps: [
+        {
+          stepNumber: '01',
+          sectionTag: 'Setup',
+          title: 'Gather supplies',
+          description: 'Lay out tools',
+          seekTime: '00:00',
+          seekSeconds: 0,
+          chapter: '01 · Setup',
+          frameUrl: `${base}/g1/frames/frame-1.jpg`,
+          progressPct: 0,
+        },
+      ],
+      tipQuote: 'Quote',
+      notes: [],
+    },
   } as unknown as StoredGuideRecord;
 
   const presented = await presentGuideForApi(record, async (url) => {
@@ -342,6 +371,10 @@ test('guide presenter rewrites stored asset URLs and deduplicates signing', asyn
   assert.equal(
     presented.cookbook?.steps[0]?.frameUrl,
     `signed:${record.cookbook?.steps[0]?.frameUrl}`
+  );
+  assert.equal(
+    presented.tutorial?.steps[0]?.frameUrl,
+    `signed:${record.tutorial?.steps[0]?.frameUrl}`
   );
   assert.equal('s3Key' in presented, false);
   // cover, video, frame-1 (frameUrl duplicates), frame-2 = 4 unique URLs.
@@ -457,6 +490,16 @@ test('Transcribe fixtures, parser, AWS polling, and fallback', async () => {
   assert.equal(fixture.segments[0]?.start, 0);
   assert.equal(fixture.segments[4]?.end, 60);
   assert.match(fixture.text, /Homemade Ramen/);
+
+  const tutorialFixture = buildFixtureTranscript({
+    ...baseTranscribeInput,
+    template: 'tutorial',
+    title: 'Watercolor Basics',
+  });
+  assert.equal(tutorialFixture.source, 'fixture');
+  assert.equal(tutorialFixture.segments.length, 5);
+  assert.match(tutorialFixture.text, /Watercolor Basics/);
+  assert.match(tutorialFixture.text, /tutorial/i);
 
   assert.equal(mediaFormatFor('clip.mp4'), 'mp4');
   assert.equal(mediaFormatFor('clip.webm'), 'webm');
@@ -855,6 +898,252 @@ test('buildGroundedContent maps leetcode fields and code timestamp', () => {
   assert.equal(grounded.leetcode.steps[0]?.seekSeconds, 22);
   assert.equal(grounded.leetcode.codeTimestamp, '00:22');
   assert.ok((grounded.leetcode.edgeCases.length ?? 0) > 0);
+});
+
+test('Bedrock planner labels tutorial requests and falls back to tutorial plan', async () => {
+  const transcript = buildFixtureTranscript({
+    ...baseTranscribeInput,
+    template: 'tutorial',
+    title: 'Watercolor Basics',
+  });
+  const good = makeInvoker([
+    JSON.stringify({
+      outline: ['Overview', 'Core walkthrough', 'Wrap-up'],
+      moments: [
+        { id: 'm1', seconds: 5, label: 'Overview & setup' },
+        { id: 'm2', seconds: 30, label: 'Core walkthrough' },
+      ],
+    }),
+  ]);
+  const planner = new BedrockPlanner({
+    client: good.invoker,
+    modelId: 'qwen.qwen3-coder-next',
+  });
+  const plan = await planner.plan({
+    title: 'Watercolor Basics',
+    template: 'tutorial',
+    languageDisplay: 'English (US)',
+    durationSeconds: 60,
+    videoFileName: 'watercolor.mp4',
+    transcript,
+    maxMoments: 4,
+  });
+  assert.deepEqual(plan.outline, ['Overview', 'Core walkthrough', 'Wrap-up']);
+  assert.match(JSON.stringify(good.requests[0]?.content), /General tutorial/);
+  assert.match(JSON.stringify(good.requests[0]?.content), /Watercolor Basics/);
+
+  const bad = makeInvoker(['not json at all']);
+  const fallbackPlanner = new BedrockPlanner({
+    client: bad.invoker,
+    modelId: 'qwen.qwen3-coder-next',
+  });
+  const fallback = await fallbackPlanner.plan({
+    title: 'Watercolor Basics',
+    template: 'tutorial',
+    languageDisplay: 'English (US)',
+    durationSeconds: 60,
+    videoFileName: 'watercolor.mp4',
+    transcript,
+    maxMoments: 4,
+  });
+  assert.equal(fallback.moments.length, 4);
+  assert.match(fallback.moments[0]?.label ?? '', /Overview/);
+  assert.deepEqual(fallback.outline, [
+    'Overview & setup',
+    'Core walkthrough',
+    'Review & next steps',
+  ]);
+});
+
+test('Bedrock guide generator produces grounded tutorial guides and falls back after repair', async () => {
+  const transcript = buildFixtureTranscript({
+    ...baseTranscribeInput,
+    template: 'tutorial',
+    title: 'Watercolor Basics',
+  });
+  const plan = fallbackPlan(60, 'tutorial');
+  const frames: VisionFrame[] = [
+    {
+      time: formatSecondsToMMSS(7),
+      seconds: 7,
+      dataUrl: 'https://cdn.example/guide_1/frames/frame-1.jpg',
+      momentId: 'm1',
+      label: 'Overview & setup',
+      jpegBytes: new Uint8Array([1, 2]),
+    },
+    {
+      time: formatSecondsToMMSS(22),
+      seconds: 22,
+      dataUrl: 'https://cdn.example/guide_1/frames/frame-2.jpg',
+      momentId: 'm2',
+      label: 'Core walkthrough',
+      jpegBytes: new Uint8Array([3, 4]),
+    },
+  ];
+  const tutorialOutput = JSON.stringify({
+    summary: 'Model tutorial summary.',
+    tutorial: {
+      headlinePrefix: 'Watercolor',
+      headlineItalic: 'Basics',
+      contentSummary: 'A calm overview.',
+      estimatedTime: '12 mins',
+      level: 'Beginner',
+      keyTakeaways: ['Prepare paper', 'Keep washes light'],
+      steps: [
+        {
+          sectionTag: 'Setup',
+          title: 'Gather supplies',
+          description: 'Lay out brushes and paper.',
+          momentId: 'm2',
+          chapter: '01 · Setup',
+        },
+      ],
+      tipQuote: 'Go slow.',
+      notes: [{ label: 'Paper tip', tone: 'pink', text: 'Use cold press.' }],
+    },
+  });
+  const { invoker, requests } = makeInvoker([tutorialOutput]);
+  const generator = new BedrockGuideGenerator({
+    client: invoker,
+    modelId: 'qwen.qwen3-vl-235b-a22b-instruct',
+  });
+  const generated = await generator.generate({
+    title: 'Watercolor Basics',
+    template: 'tutorial',
+    durationSeconds: 60,
+    videoFileName: 'watercolor.mp4',
+    videoResolution: '1280×720 MP4',
+    languageDisplay: 'English (US)',
+    transcript,
+    plan,
+    frames,
+    placeholderUrl: 'https://cdn.example/placeholders/tutorial.jpg',
+  });
+  assert.equal(generated.usedFallback, false);
+  assert.equal(generated.content.summary, 'Model tutorial summary.');
+  const tutorial = generated.content.tutorial;
+  assert.ok(tutorial);
+  assert.equal(tutorial.headlinePrefix, 'Watercolor');
+  assert.equal(tutorial.steps[0]?.seekSeconds, 22);
+  assert.equal(tutorial.steps[0]?.seekTime, '00:22');
+  assert.equal(tutorial.steps[0]?.frameUrl, frames[1]?.dataUrl);
+  assert.deepEqual(tutorial.keyTakeaways, ['Prepare paper', 'Keep washes light']);
+  assert.match(requests[0]?.system ?? '', /general tutorial guides/i);
+  assert.match(JSON.stringify(requests[0]?.content), /General tutorial/);
+
+  const bad = makeInvoker(['{"summary": "missing tutorial section"}']);
+  const fallbackGenerator = new BedrockGuideGenerator({
+    client: bad.invoker,
+    modelId: 'qwen.qwen3-vl-235b-a22b-instruct',
+  });
+  const fallback = await fallbackGenerator.generate({
+    title: 'Watercolor Basics',
+    template: 'tutorial',
+    durationSeconds: 60,
+    videoFileName: 'watercolor.mp4',
+    videoResolution: '1280×720 MP4',
+    languageDisplay: 'English (US)',
+    transcript,
+    plan,
+    frames,
+    placeholderUrl: 'https://cdn.example/placeholders/tutorial.jpg',
+  });
+  assert.equal(fallback.usedFallback, true);
+  assert.equal(bad.requests.length, 2);
+  assert.ok(fallback.content.tutorial);
+  assert.equal(fallback.content.tutorial.steps.length, 3);
+  assert.equal(
+    fallback.content.tutorial.steps[0]?.frameUrl,
+    frames[0]?.dataUrl
+  );
+  assert.match(
+    String(bad.requests[1]?.content.at(-1)?.type === 'text'
+      ? (bad.requests[1]?.content.at(-1) as { text: string }).text
+      : ''),
+    /missing tutorial section/
+  );
+});
+
+test('buildGroundedContent maps tutorial fields, steps, and notes', () => {
+  const plan = fallbackPlan(60, 'tutorial');
+  const frames = [
+    {
+      time: '00:07',
+      seconds: 7,
+      dataUrl: 'https://cdn.example/g/frames/frame-1.jpg',
+      momentId: 'm1',
+    },
+    {
+      time: '00:22',
+      seconds: 22,
+      dataUrl: 'https://cdn.example/g/frames/frame-2.jpg',
+      momentId: 'm2',
+    },
+  ];
+  const grounded = buildGroundedContent(
+    {
+      summary: 'Model tutorial summary.',
+      tutorial: {
+        headlinePrefix: 'Watercolor',
+        headlineItalic: 'Basics',
+        contentSummary: 'A calm overview.',
+        estimatedTime: '12 mins',
+        level: 'Beginner',
+        keyTakeaways: ['Prepare your paper', 'Keep washes light'],
+        steps: [
+          {
+            sectionTag: 'Setup',
+            title: 'Gather supplies',
+            description: 'Lay out brushes and paper.',
+            momentId: 'm2',
+            chapter: '01 · Setup',
+          },
+          {
+            sectionTag: 'Practice',
+            title: 'Warm up',
+            description: 'Try a wet-on-wet wash.',
+            momentId: 'm1',
+            chapter: '02 · Practice',
+          },
+        ],
+        tipQuote: 'Go slow and let layers dry.',
+        notes: [
+          { label: 'Paper tip', tone: 'pink', text: 'Use cold press paper.' },
+        ],
+      },
+    },
+    {
+      title: 'Watercolor Basics',
+      template: 'tutorial',
+      durationSeconds: 60,
+      videoFileName: 'watercolor.mp4',
+      videoResolution: '1280×720 MP4',
+      languageDisplay: 'English (US)',
+      plan,
+      frames,
+      placeholderUrl: 'https://cdn.example/placeholders/tutorial.jpg',
+    }
+  );
+  assert.ok(grounded?.tutorial);
+  assert.equal(grounded.tutorial.headlinePrefix, 'Watercolor');
+  assert.equal(grounded.tutorial.headlineItalic, 'Basics');
+  assert.equal(grounded.tutorial.estimatedTime, '12 mins');
+  assert.equal(grounded.tutorial.level, 'Beginner');
+  assert.deepEqual(grounded.tutorial.keyTakeaways, [
+    'Prepare your paper',
+    'Keep washes light',
+  ]);
+  assert.equal(grounded.tutorial.steps[0]?.stepNumber, '01');
+  assert.equal(grounded.tutorial.steps[0]?.seekSeconds, 22);
+  assert.equal(grounded.tutorial.steps[0]?.seekTime, '00:22');
+  assert.equal(
+    grounded.tutorial.steps[0]?.frameUrl,
+    frames[1]?.dataUrl
+  );
+  assert.equal(grounded.tutorial.steps[1]?.chapter, '02 · Practice');
+  assert.equal(grounded.tutorial.steps[1]?.frameUrl, frames[0]?.dataUrl);
+  assert.equal(grounded.tutorial.notes[0]?.label, 'Paper tip');
+  assert.equal(grounded.tutorial.tipQuote, 'Go slow and let layers dry.');
 });
 
 test('StepFunctionsPipeline starts executions with guide input', async () => {

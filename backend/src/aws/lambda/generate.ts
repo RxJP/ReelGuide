@@ -134,6 +134,7 @@ export function createGenerateGuideHandler(
         summary: result.content.summary,
         cookbook: result.content.cookbook,
         leetcode: result.content.leetcode,
+        tutorial: result.content.tutorial,
         errorMessage: undefined,
       });
 

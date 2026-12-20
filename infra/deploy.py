@@ -32,6 +32,7 @@ if str(SCRIPT_DIR) not in sys.path:
 from config import (  # noqa: E402
     AMPLIFY_FRAMEWORK,
     AMPLIFY_BRANCH,
+    PLACEHOLDER_FILES,
     DeployConfig,
     build_config,
     delete_state,
@@ -213,8 +214,7 @@ def _validate_local_files(config: DeployConfig) -> None:
         config.asl_template,
         config.dockerfile,
         config.build_script,
-        config.placeholders_dir / "cookbook.jpg",
-        config.placeholders_dir / "leetcode.jpg",
+        *(config.placeholders_dir / file_name for file_name in PLACEHOLDER_FILES),
         config.backend_dir / "package.json",
         config.backend_dir / "node_modules" / "esbuild",
     ]

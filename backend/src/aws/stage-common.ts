@@ -1,6 +1,7 @@
 import path from 'node:path';
 import type { GuideRepository } from '../store/types.js';
 import type { StoredGuideRecord } from '../types.js';
+import { TEMPLATE_PLACEHOLDER_FILE } from '../types.js';
 import { loadAwsConfig, type AwsRuntimeConfig } from './config.js';
 import { DynamoGuideStore } from './dynamo-guide-store.js';
 import { S3Storage } from './s3-storage.js';
@@ -66,5 +67,5 @@ export function defaultPlaceholderDir(): string {
 }
 
 export function placeholderFileFor(template: StoredGuideRecord['template']): string {
-  return template === 'cookbook' ? 'cookbook.jpg' : 'leetcode.jpg';
+  return TEMPLATE_PLACEHOLDER_FILE[template];
 }

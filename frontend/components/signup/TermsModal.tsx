@@ -55,9 +55,9 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
               01. Your Guide Archive
             </h4>
             <p>
-              Guides you generate from cooking or coding walkthroughs remain
-              yours. You decide whether each guide stays private in your studio
-              or is shared to the open library.
+              Guides you generate from cooking, coding, or general tutorial
+              walkthroughs remain yours. You decide whether each guide stays
+              private in your studio or is shared to the open library.
             </p>
           </div>
           <div className="h-px bg-light-outline-variant" />

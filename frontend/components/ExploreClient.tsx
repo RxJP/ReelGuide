@@ -17,6 +17,22 @@ function getAspectClass(aspect?: GuideRecord['exploreAspect']) {
   return 'aspect-[4/3]';
 }
 
+function getCategoryLabel(category: GuideRecord['category']) {
+  if (category === 'cooking') return 'Cooking';
+  if (category === 'programming') return 'Programming';
+  return 'General';
+}
+
+function getCategoryPillClass(category: GuideRecord['category']) {
+  if (category === 'cooking') {
+    return 'bg-light-surface-butter text-light-on-surface-butter';
+  }
+  if (category === 'programming') {
+    return 'bg-light-accent-olive text-light-on-accent-olive';
+  }
+  return 'bg-light-accent-pink text-light-on-accent-pink border border-light-primary';
+}
+
 function HeroCollageSkeleton() {
   return (
     <div
@@ -57,8 +73,8 @@ function HeroCollageSkeleton() {
 function ExploreMasonryCard({ guide }: { guide: GuideRecord }) {
   const tone = guide.exploreCardTone || 'default';
   const aspectClass = getAspectClass(guide.exploreAspect);
-  const categoryLabel =
-    guide.category === 'cooking' ? 'Cooking' : 'Programming';
+  const categoryLabel = getCategoryLabel(guide.category);
+  const categoryPillClass = getCategoryPillClass(guide.category);
 
   if (tone === 'butter') {
     return (
@@ -69,7 +85,7 @@ function ExploreMasonryCard({ guide }: { guide: GuideRecord }) {
         >
           <div className="p-6 flex flex-col gap-2 border-b border-light-primary">
             <div className="flex items-center justify-between gap-2">
-              <span className={`px-2.5 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${guide.category === 'cooking' ? 'bg-light-surface-butter text-light-on-surface-butter' : 'bg-light-accent-olive text-light-on-accent-olive'}`}>
+              <span className={`px-2.5 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${categoryPillClass}`}>
                 {categoryLabel}
               </span>
               <span className="font-mono text-xs font-medium text-light-accent-orange tabular-nums">
@@ -118,7 +134,7 @@ function ExploreMasonryCard({ guide }: { guide: GuideRecord }) {
             <p className="font-body text-[15px] leading-6 text-light-on-accent-pink">
               {guide.summary}
             </p>
-            <div className="overflow-hidden aspect-[3/4] rounded-sm border border-light-primary">
+            <div className={`overflow-hidden ${aspectClass} rounded-sm border border-light-primary`}>
               <EditorialImage
                 src={guide.coverImage}
                 alt={guide.title}
@@ -149,7 +165,7 @@ function ExploreMasonryCard({ guide }: { guide: GuideRecord }) {
           </div>
           <div className="p-6 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className={`px-2.5 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${guide.category === 'cooking' ? 'bg-light-surface-butter text-light-on-surface-butter' : 'bg-light-accent-olive text-light-on-accent-olive'}`}>
+              <span className={`px-2.5 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${categoryPillClass}`}>
                 {categoryLabel}
               </span>
               <span className="font-mono text-xs font-medium text-light-on-accent-pink tabular-nums">
@@ -189,13 +205,7 @@ function ExploreMasonryCard({ guide }: { guide: GuideRecord }) {
         </div>
         <div className="p-6 flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <span
-              className={`px-2.5 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${
-                guide.category === 'cooking'
-                  ? 'bg-light-surface-butter text-light-on-surface-butter'
-                  : 'bg-light-accent-olive text-light-on-accent-olive'
-              }`}
-            >
+            <span className={`px-2.5 py-0.5 rounded-sm font-label text-xs font-semibold uppercase tracking-wider ${categoryPillClass}`}>
               {categoryLabel}
             </span>
             <span className="font-mono text-xs font-medium text-light-on-surface-variant tabular-nums">
@@ -446,6 +456,7 @@ export function ExploreClient() {
                 { value: 'all', label: 'All' },
                 { value: 'cooking', label: 'Cooking' },
                 { value: 'programming', label: 'Programming' },
+                { value: 'general', label: 'General' },
               ] as const
             ).map((tab) => {
               const active = filter === tab.value;
@@ -516,8 +527,8 @@ export function ExploreClient() {
                 : 'No public guides in this category yet'}
             </p>
             <p className="font-body text-[15px] text-light-on-surface-variant max-w-md">
-              Upload a cooking clip or LeetCode walkthrough to publish your own
-              editorial guide.
+              Upload a cooking clip, LeetCode walkthrough, or general tutorial
+              to publish your own editorial guide.
             </p>
             <Link
               href="/upload"

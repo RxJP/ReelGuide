@@ -6,6 +6,9 @@ import type {
   GuideTemplate,
   LeetCodeGuideContent,
   LeetCodeStep,
+  TutorialGuideContent,
+  TutorialNote,
+  TutorialStep,
 } from '../types.js';
 import { clamp, formatSecondsToMMSS } from '../utils.js';
 
@@ -25,6 +28,7 @@ export interface GeneratedContent {
   summary: string;
   cookbook?: CookbookGuideContent;
   leetcode?: LeetCodeGuideContent;
+  tutorial?: TutorialGuideContent;
 }
 
 const FRAME_FRACTIONS = [0.12, 0.36, 0.62, 0.85];
@@ -205,6 +209,94 @@ export function buildGeneratedContent(input: ContentInput): GeneratedContent {
         ],
       },
     };
+  }
+
+  if (input.template === 'tutorial') {
+    const summary =
+      input.notes?.trim() ||
+      `Extracted from ${input.videoFileName} — clear overview, key takeaways, timestamped walkthrough steps, and practical tips.`;
+    const contentSummary =
+      input.notes?.trim() ||
+      `Distilled from your uploaded clip (${input.videoFileName}) with extracted frames synced to every step and practical note.`;
+
+    const words = cleanTitle.split(/\s+/).filter(Boolean);
+    const splitIdx = Math.max(1, Math.floor(words.length / 2));
+    const headlinePrefix = words.slice(0, splitIdx).join(' ') || cleanTitle;
+    const headlineItalic = words.slice(splitIdx).join(' ') || 'Walkthrough';
+
+    const steps: TutorialStep[] = [
+      {
+        stepNumber: '01',
+        sectionTag: 'Getting Started',
+        title: 'Understand the goal & set up',
+        description:
+          'Clarify the outcome of the walkthrough, gather the materials or tools you need, and prepare your workspace before starting the main demonstration.',
+        seekTime: timeAt(input, 0),
+        seekSeconds: secAt(input, 0),
+        chapter: '01 · Overview & Setup',
+        frameUrl: frameUrlAt(input, 0),
+        progressPct: progressAt(secAt(input, 0), input.durationSeconds),
+      },
+      {
+        stepNumber: '02',
+        sectionTag: 'Core Walkthrough',
+        title: 'Follow the main demonstration',
+        description:
+          'Work through the central technique one action at a time. Pause at the linked frame to compare your progress and catch important details before continuing.',
+        seekTime: timeAt(input, 1),
+        seekSeconds: secAt(input, 1),
+        chapter: '02 · Core Walkthrough',
+        frameUrl: frameUrlAt(input, 1),
+        progressPct: progressAt(secAt(input, 1), input.durationSeconds),
+      },
+      {
+        stepNumber: '03',
+        sectionTag: 'Wrap-up',
+        title: 'Review, refine & apply',
+        description:
+          'Check your result against the walkthrough, note any adjustments you made, and think about how to apply the same approach to your own project.',
+        seekTime: timeAt(input, 2),
+        seekSeconds: secAt(input, 2),
+        chapter: '03 · Review & Next Steps',
+        frameUrl: frameUrlAt(input, 2),
+        progressPct: progressAt(secAt(input, 2), input.durationSeconds),
+      },
+    ];
+
+    const notes: TutorialNote[] = [
+      {
+        label: 'Video Source',
+        tone: 'cream',
+        text: `Generated from ${input.videoFileName} (${input.videoResolution}, ${input.languageDisplay}).`,
+      },
+      {
+        label: 'Practical Tip',
+        tone: 'pink',
+        text: 'Pause after each step and compare your work with the linked frame before moving on.',
+      },
+    ];
+
+    const tutorial: TutorialGuideContent = {
+      editionNumber: 'Field Guide Edition · Studio Draft',
+      kicker: 'Uploaded Reel / General Tutorial',
+      headlinePrefix,
+      headlineItalic,
+      summary: contentSummary,
+      estimatedTime: formatSecondsToMMSS(input.durationSeconds),
+      level: 'All levels',
+      keyTakeaways: [
+        'Follow the walkthrough in order and pause at each timestamped step to try it yourself.',
+        'Use the linked frames as visual checkpoints before moving to the next stage.',
+        input.notes?.trim() ||
+          `Adapt the core approach from ${cleanTitle} to your own project or context.`,
+      ],
+      steps,
+      tipQuote:
+        '“Pause at each step, compare your result with the linked frame, and note any adjustments before moving on.”',
+      notes,
+    };
+
+    return { summary, tutorial };
   }
 
   const summary =

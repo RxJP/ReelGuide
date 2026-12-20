@@ -279,11 +279,30 @@ export function ProcessingClient({ guideId }: { guideId?: string }) {
       : statusToStage(guide.status);
 
   const templateLabel =
-    guide.template === 'cookbook' ? 'Cookbook' : 'LeetCode';
+    guide.template === 'cookbook'
+      ? 'Cookbook'
+      : guide.template === 'leetcode'
+        ? 'LeetCode'
+        : 'General';
   const templatePillClass =
     guide.template === 'cookbook'
       ? 'bg-light-surface-butter text-light-on-surface-butter border border-light-primary'
-      : 'bg-light-accent-olive text-light-on-accent-olive';
+      : guide.template === 'leetcode'
+        ? 'bg-light-accent-olive text-light-on-accent-olive'
+        : 'bg-light-accent-pink text-light-on-accent-pink border border-light-primary';
+
+  const extractionDescription =
+    guide.template === 'cookbook'
+      ? 'Capturing crisp frames for each cooking stage and a cover shot.'
+      : guide.template === 'leetcode'
+        ? 'Capturing diagram, code, and walkthrough frames at the planned timestamps.'
+        : 'Capturing demonstration, example, and walkthrough frames at the planned timestamps.';
+  const compositionDescription =
+    guide.template === 'cookbook'
+      ? 'Combining the frames with narration into ingredients, steps, and chef notes.'
+      : guide.template === 'leetcode'
+        ? 'Combining the frames with narration into insights, code blocks, and complexity notes.'
+        : 'Combining the frames with narration into an overview, key takeaways, steps, and tips.';
 
   const stages = [
     {
@@ -311,20 +330,14 @@ export function ProcessingClient({ guideId }: { guideId?: string }) {
       num: 4,
       code: '04',
       title: 'Extracting key frames',
-      desc:
-        guide.template === 'cookbook'
-          ? 'Capturing crisp frames for each cooking stage and a cover shot.'
-          : 'Capturing diagram, code, and walkthrough frames at the planned timestamps.',
+      desc: extractionDescription,
       doneTime: 'Done',
     },
     {
       num: 5,
       code: '05',
       title: 'Composing your final guide',
-      desc:
-        guide.template === 'cookbook'
-          ? 'Combining the frames with narration into ingredients, steps, and chef notes.'
-          : 'Combining the frames with narration into insights, code blocks, and complexity notes.',
+      desc: compositionDescription,
       doneTime: 'Done',
     },
   ];

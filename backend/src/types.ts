@@ -1,5 +1,5 @@
-export type GuideTemplate = 'cookbook' | 'leetcode';
-export type GuideCategory = 'cooking' | 'programming';
+export type GuideTemplate = 'cookbook' | 'leetcode' | 'tutorial';
+export type GuideCategory = 'cooking' | 'programming' | 'general';
 export type GuideStatus =
   | 'completed'
   | 'extracting_frames'
@@ -91,6 +91,38 @@ export interface LeetCodeGuideContent {
   pitfalls: string[];
 }
 
+export interface TutorialStep {
+  stepNumber: string;
+  sectionTag: string;
+  title: string;
+  description: string;
+  seekTime: string;
+  seekSeconds: number;
+  chapter: string;
+  frameUrl: string;
+  progressPct: number;
+}
+
+export interface TutorialNote {
+  label: string;
+  tone: 'cream' | 'pink';
+  text: string;
+}
+
+export interface TutorialGuideContent {
+  editionNumber: string;
+  kicker: string;
+  headlinePrefix: string;
+  headlineItalic: string;
+  summary: string;
+  estimatedTime: string;
+  level: string;
+  keyTakeaways: string[];
+  steps: TutorialStep[];
+  tipQuote: string;
+  notes: TutorialNote[];
+}
+
 export interface ExtractedVideoFrame {
   time: string;
   seconds: number;
@@ -145,6 +177,7 @@ export interface GuideRecord {
   plan?: GuidePlan;
   cookbook?: CookbookGuideContent;
   leetcode?: LeetCodeGuideContent;
+  tutorial?: TutorialGuideContent;
   /** Presigned S3 (or local asset) URL for the playable video. */
   videoUrl?: string;
   /** Owner user ID (added for backend access control). */
@@ -165,6 +198,18 @@ export function toApiGuide(stored: StoredGuideRecord): GuideRecord {
   const { s3Key: _s3Key, notes: _notes, ...record } = stored;
   return record;
 }
+
+export const TEMPLATE_CATEGORY: Record<GuideTemplate, GuideCategory> = {
+  cookbook: 'cooking',
+  leetcode: 'programming',
+  tutorial: 'general',
+};
+
+export const TEMPLATE_PLACEHOLDER_FILE: Record<GuideTemplate, string> = {
+  cookbook: 'cookbook.jpg',
+  leetcode: 'leetcode.jpg',
+  tutorial: 'tutorial.jpg',
+};
 
 export const STATUS_LABELS: Record<GuideStatus, string> = {
   uploaded: 'Uploaded',

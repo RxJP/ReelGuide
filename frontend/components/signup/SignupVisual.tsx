@@ -27,8 +27,8 @@ export function SignupVisual() {
         </h1>
 
         <p className="font-body text-sm md:text-base leading-relaxed text-light-on-surface-butter max-w-prose">
-          Turn narrated cooking clips and coding walkthroughs into your
-          personal, timestamped cookbook and study library.
+          Turn narrated cooking clips, coding walkthroughs, and general
+          tutorials into your personal, timestamped guide library.
         </p>
       </div>
 
@@ -76,7 +76,7 @@ export function SignupVisual() {
             )}
           </div>
           <figcaption className="flex items-center justify-between gap-2 text-xs text-light-on-surface-butter/85 font-body">
-            <span>Fig. 01 — Cookbook &amp; Code Study</span>
+            <span>Fig. 01 — Cookbook, Code &amp; Field Notes</span>
             <span className="font-mono text-xs tabular-nums">04:12 → PDF</span>
           </figcaption>
         </figure>

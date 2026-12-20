@@ -29,18 +29,18 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'ReelGuide — Videos are great. Guides are better.',
   description:
-    'Transform narrated cooking and programming videos into structured editorial cookbooks and interactive technical guides.',
+    'Transform narrated cooking, programming, and general tutorial videos into structured editorial cookbooks, technical guides, and step-by-step field guides.',
   openGraph: {
     title: 'ReelGuide — Videos are great. Guides are better.',
     description:
-      'Transform narrated cooking and programming videos into structured editorial cookbooks and interactive technical guides.',
+      'Transform narrated cooking, programming, and general tutorial videos into structured editorial cookbooks, technical guides, and step-by-step field guides.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'ReelGuide — Videos are great. Guides are better.',
     description:
-      'Transform narrated cooking and programming videos into structured editorial cookbooks and interactive technical guides.',
+      'Transform narrated cooking, programming, and general tutorial videos into structured editorial cookbooks, technical guides, and step-by-step field guides.',
   },
 };
 

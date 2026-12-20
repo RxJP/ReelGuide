@@ -125,7 +125,7 @@
         "pm.environment.set('status', guide.status);",
         "pm.test('Guide status is a known pipeline status', () => pm.expect(['uploaded','transcribing','planning','extracting_frames','generating','completed','failed']).to.include(guide.status));",
         "if (guide.status === 'completed') {",
-        "  pm.test('Completed guide has video and template content', () => { pm.expect(guide.videoUrl).to.be.a('string'); if (pm.environment.get('template') === 'cookbook') pm.expect(guide.cookbook).to.be.an('object'); else pm.expect(guide.leetcode).to.be.an('object'); });",
+        "  pm.test('Completed guide has video and template content', () => { pm.expect(guide.videoUrl).to.be.a('string'); if (pm.environment.get('template') === 'cookbook') pm.expect(guide.cookbook).to.be.an('object'); else if (pm.environment.get('template') === 'tutorial') pm.expect(guide.tutorial).to.be.an('object'); else pm.expect(guide.leetcode).to.be.an('object'); });",
         "  pm.execution.setNextRequest('08 · My guides contains this guide');",
         "} else if (guide.status === 'failed') {",
         "  pm.test('Pipeline did not fail', () => pm.expect.fail(guide.errorMessage || 'Guide processing failed'));",

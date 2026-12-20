@@ -21,7 +21,7 @@ interface VideoCompanionPlayerProps {
   title: string;
   duration: string;
   durationSeconds: number;
-  variant: 'cookbook' | 'leetcode';
+  variant: 'cookbook' | 'leetcode' | 'tutorial';
   activeTarget: CompanionSeekTarget;
   seekNonce: number;
 }
@@ -148,17 +148,43 @@ export function VideoCompanionPlayer({
   const accentBtnClass =
     variant === 'cookbook'
       ? 'bg-light-surface-butter text-light-on-surface-butter border border-light-primary'
-      : 'bg-light-accent-olive text-light-on-accent-olive';
+      : variant === 'tutorial'
+        ? 'bg-light-accent-pink text-light-on-accent-pink border border-light-primary'
+        : 'bg-light-accent-olive text-light-on-accent-olive';
 
   const progressFillClass =
-    variant === 'cookbook' ? 'bg-light-accent-orange' : 'bg-light-accent-olive';
+    variant === 'cookbook'
+      ? 'bg-light-accent-orange'
+      : variant === 'tutorial'
+        ? 'bg-light-accent-pink'
+        : 'bg-light-accent-olive';
+
+  const timeBadgeClass =
+    variant === 'cookbook'
+      ? 'bg-light-accent-orange text-light-on-accent-orange border-light-on-accent-orange'
+      : variant === 'tutorial'
+        ? 'bg-light-accent-pink text-light-on-accent-pink border-light-primary'
+        : 'bg-light-accent-olive text-light-on-accent-olive border-light-on-accent-olive';
+
+  const companionLabel =
+    variant === 'cookbook'
+      ? 'Video Companion'
+      : variant === 'tutorial'
+        ? 'Tutorial Companion'
+        : 'LeetCode Companion';
 
   return (
     <div className="bg-light-primary text-light-on-primary border border-light-primary rounded-lg overflow-hidden">
-      {variant === 'cookbook' ? (
+      {variant !== 'leetcode' ? (
         <div className="px-4 py-2 border-b border-light-outline flex items-center justify-between gap-2">
-          <span className="font-label text-xs font-semibold uppercase tracking-wider text-light-surface-butter">
-            Video Companion
+          <span
+            className={`font-label text-xs font-semibold uppercase tracking-wider ${
+              variant === 'tutorial'
+                ? 'text-light-accent-pink'
+                : 'text-light-surface-butter'
+            }`}
+          >
+            {companionLabel}
           </span>
           <span className="font-mono text-xs font-medium text-light-outline-variant truncate">
             {activeTarget.chapter || '01 · Overview'}
@@ -200,7 +226,9 @@ export function VideoCompanionPlayer({
             className="w-full h-full object-cover"
           />
         )}
-        <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-sm bg-light-accent-orange text-light-on-accent-orange border border-light-on-accent-orange font-mono text-xs font-medium tabular-nums">
+        <div
+          className={`absolute bottom-3 left-3 px-2.5 py-1 rounded-sm border font-mono text-xs font-medium tabular-nums ${timeBadgeClass}`}
+        >
           <span>{formatSecondsToMMSS(currentSeconds)}</span> / {duration}
         </div>
       </div>
@@ -260,6 +288,20 @@ export function VideoCompanionPlayer({
             </span>{' '}
             link to jump here.
           </p>
+        ) : variant === 'tutorial' ? (
+          <div className="pt-2 border-t border-light-outline flex flex-col gap-1.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="px-2 py-0.5 rounded-sm bg-light-accent-pink text-light-on-accent-pink font-label text-xs font-semibold uppercase tracking-wider shrink-0">
+                General
+              </span>
+              <span className="font-body text-[15px] text-light-on-primary truncate">
+                {title}
+              </span>
+            </div>
+            <p className="font-body text-sm text-light-outline-variant">
+              Click any step or timestamp to jump to its frame.
+            </p>
+          </div>
         ) : (
           <div className="pt-2 border-t border-light-outline flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">

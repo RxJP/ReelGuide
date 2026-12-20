@@ -41,6 +41,7 @@ export function createFinalizeHandler(
         summary: event.generated.summary,
         cookbook: event.generated.cookbook,
         leetcode: event.generated.leetcode,
+        tutorial: event.generated.tutorial,
         errorMessage: undefined,
       });
       return { guideId: guide.id, status: 'completed' };
