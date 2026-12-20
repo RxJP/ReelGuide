@@ -123,7 +123,7 @@ export interface GuideRecord {
   extractedFrames?: ExtractedVideoFrame[];
   cookbook?: CookbookGuideContent;
   leetcode?: LeetCodeGuideContent;
-  /** CloudFront (or local asset) URL for the playable video. */
+  /** Presigned S3 (or local asset) URL for the playable video. */
   videoUrl?: string;
   /** Owner user ID (used for ownership-aware controls). */
   ownerId?: string;

@@ -46,7 +46,7 @@ npm run dev
 | `components/ExploreClient.tsx` | Public Explore gallery with category filters, loading/error/empty states |
 | `components/MyGuidesClient.tsx` | Owner library with status filters, retry, delete |
 | `components/GuideDetailClient.tsx` | Guide fetch, ownership checks, visibility toggle, delete |
-| `components/VideoCompanionPlayer.tsx` | Plays `guide.videoUrl` (Range-capable backend / CloudFront later) |
+| `components/VideoCompanionPlayer.tsx` | Plays `guide.videoUrl` (Range-capable local backend or presigned S3 URL) |
 
 ## Environment variables
 

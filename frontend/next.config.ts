@@ -34,7 +34,7 @@ function buildLocalImagePatterns(): LocalRemotePattern[] {
   add(apiBaseUrl);
   add('http://localhost:3001');
   add('http://127.0.0.1:3001');
-  // Future AWS deployment: add the CloudFront distribution domain here.
+  // Future custom asset domains can be added here.
   return patterns;
 }
 

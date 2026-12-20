@@ -16,7 +16,7 @@ export interface CompanionSeekTarget {
 
 interface VideoCompanionPlayerProps {
   guideId: string;
-  /** Playable video URL from the backend / CDN (CloudFront in production). */
+  /** Playable video URL from the backend / presigned S3 assets. */
   videoUrl?: string;
   title: string;
   duration: string;
