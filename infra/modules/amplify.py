@@ -1,6 +1,7 @@
 """AWS Amplify Hosting app/branch provisioning, release jobs, and cleanup."""
 from __future__ import annotations
 
+import json
 import time
 from typing import Any
 
@@ -14,6 +15,7 @@ from .common import LogFn, emit, is_not_found, paginate
 
 PLATFORM = "WEB_COMPUTE"
 STAGE = "PRODUCTION"
+SERVICE_ROLE_POLICY_ARN = "arn:aws:iam::aws:policy/AdministratorAccess-Amplify"
 NOT_FOUND_CODES = {"NotFoundException", "ResourceNotFoundException", "NotFound"}
 TERMINAL_SUCCESS = {"SUCCEED"}
 TERMINAL_FAILURE = {"FAILED", "CANCELLED", "CANCELLING"}
@@ -21,6 +23,97 @@ TERMINAL_FAILURE = {"FAILED", "CANCELLED", "CANCELLING"}
 
 def _normalize_repo(url: str) -> str:
     return url.strip().rstrip("/").removesuffix(".git")
+
+
+def service_role_trust_policy(config: DeployConfig) -> str:
+    """Trust policy allowing Amplify Hosting to assume the app service role."""
+    return json.dumps(
+        {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Sid": "AllowAmplifyHostingAssumeRole",
+                    "Effect": "Allow",
+                    "Principal": {"Service": "amplify.amazonaws.com"},
+                    "Action": "sts:AssumeRole",
+                }
+            ],
+        },
+        separators=(",", ":"),
+    )
+
+
+def ensure_service_role(
+    iam_client: Any,
+    config: DeployConfig,
+    *,
+    log: LogFn | None = None,
+) -> dict[str, Any]:
+    """Ensures the IAM service role Amplify assumes for builds and SSR."""
+    role_name = config.amplify_role_name
+    trust_policy = service_role_trust_policy(config)
+    created_now = False
+    try:
+        role = iam_client.get_role(RoleName=role_name)["Role"]
+        emit(log, f"IAM role exists: {role_name}")
+        iam_client.update_assume_role_policy(
+            RoleName=role_name, PolicyDocument=trust_policy
+        )
+    except Exception as exc:
+        if not is_not_found(exc, {"NoSuchEntity"}):
+            raise
+        emit(log, f"Creating Amplify Hosting IAM role: {role_name}")
+        role = iam_client.create_role(
+            RoleName=role_name,
+            AssumeRolePolicyDocument=trust_policy,
+            Description="ReelGuide Amplify Hosting service role",
+            Tags=config.tags(),
+        )["Role"]
+        created_now = True
+    iam_client.attach_role_policy(
+        RoleName=role_name, PolicyArn=SERVICE_ROLE_POLICY_ARN
+    )
+    return {
+        "role_name": role_name,
+        "role_arn": str(role["Arn"]),
+        "managed_policy_arn": SERVICE_ROLE_POLICY_ARN,
+        "created": created_now,
+    }
+
+
+def delete_service_role(
+    iam_client: Any,
+    config: DeployConfig,
+    *,
+    log: LogFn | None = None,
+) -> bool:
+    role_name = config.amplify_role_name
+    try:
+        iam_client.get_role(RoleName=role_name)
+    except Exception as exc:
+        if is_not_found(exc, {"NoSuchEntity"}):
+            emit(log, f"IAM role already gone: {role_name}")
+            return False
+        raise
+    try:
+        iam_client.detach_role_policy(
+            RoleName=role_name, PolicyArn=SERVICE_ROLE_POLICY_ARN
+        )
+    except Exception as exc:
+        if not is_not_found(exc, {"NoSuchEntity", "PolicyNotAttachedException"}):
+            raise
+    last_error: Exception | None = None
+    for attempt in range(12):
+        try:
+            iam_client.delete_role(RoleName=role_name)
+            emit(log, f"Deleted IAM role: {role_name}")
+            return True
+        except Exception as exc:
+            if is_not_found(exc, {"NoSuchEntity"}):
+                return False
+            last_error = exc
+            time.sleep(2 + attempt)
+    raise RuntimeError(f"Could not delete IAM role {role_name}: {last_error}")
 
 
 def find_app(client: Any, name: str) -> dict[str, Any] | None:
@@ -78,6 +171,7 @@ def ensure_app(
     environment_variables: dict[str, str],
     access_token: str | None = None,
     existing_app_id: str | None = None,
+    iam_service_role_arn: str | None = None,
     log: LogFn | None = None,
 ) -> dict[str, Any]:
     app: dict[str, Any] | None = None
@@ -93,15 +187,18 @@ def ensure_app(
                 "provided. Export a GitHub PAT as AMPLIFY_GITHUB_TOKEN to create it."
             )
         emit(log, f"Creating Amplify app: {app_name} ({PLATFORM})")
-        created = client.create_app(
-            name=app_name,
-            repository=repository,
-            platform=PLATFORM,
-            accessToken=access_token,
-            environmentVariables=environment_variables,
-            enableBranchAutoBuild=True,
-            tags=config.tag_dict(),
-        )
+        create_kwargs: dict[str, Any] = {
+            "name": app_name,
+            "repository": repository,
+            "platform": PLATFORM,
+            "accessToken": access_token,
+            "environmentVariables": environment_variables,
+            "enableBranchAutoBuild": True,
+            "tags": config.tag_dict(),
+        }
+        if iam_service_role_arn:
+            create_kwargs["iamServiceRoleArn"] = iam_service_role_arn
+        created = client.create_app(**create_kwargs)
         return created["app"]
 
     app_id = str(app["appId"])
@@ -118,6 +215,11 @@ def ensure_app(
         updates["platform"] = PLATFORM
     if app.get("enableBranchAutoBuild") is not True:
         updates["enableBranchAutoBuild"] = True
+    if (
+        iam_service_role_arn
+        and app.get("iamServiceRoleArn") != iam_service_role_arn
+    ):
+        updates["iamServiceRoleArn"] = iam_service_role_arn
     if _env_needs_update(current_env, environment_variables):
         updates["environmentVariables"] = _merged_env(
             current_env, environment_variables

@@ -113,6 +113,7 @@ class DeployConfig:
     pipeline_role_name: str = ""
     sfn_role_name: str = ""
     amplify_app_name: str = ""
+    amplify_role_name: str = ""
     lambda_names: dict[str, str] = field(default_factory=dict)
 
     # Runtime settings
@@ -154,6 +155,7 @@ class DeployConfig:
         object.__setattr__(self, "pipeline_role_name", f"{prefix}-pipeline-role")
         object.__setattr__(self, "sfn_role_name", f"{prefix}-sfn-role")
         object.__setattr__(self, "amplify_app_name", f"{prefix}-web")
+        object.__setattr__(self, "amplify_role_name", f"{prefix}-amplify-role")
         object.__setattr__(self, "lambda_names", lambda_names)
 
         # Basic safety checks for generated AWS names.

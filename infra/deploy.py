@@ -495,6 +495,10 @@ def destroy_command(args: argparse.Namespace) -> int:
         ),
     )
     step(
+        "Amplify IAM service role",
+        lambda: amplify.delete_service_role(clients["iam"], config, log=log),
+    )
+    step(
         "API Gateway HTTP API",
         lambda: apigateway.delete_http_api(
             clients["apigatewayv2"],

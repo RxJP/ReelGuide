@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -142,6 +143,7 @@ def _amplify_resource(
         "default_domain": default_domain,
         "frontend_url": f"https://{branch_name}.{default_domain}",
         "iam_service_role_arn": str(app.get("iamServiceRoleArn") or ""),
+        "iam_service_role_name": config.amplify_role_name,
         "compute_role_arn": str(
             branch.get("computeRoleArn") or app.get("computeRoleArn") or ""
         ),
@@ -190,6 +192,13 @@ def deploy_command(args: argparse.Namespace) -> int:
 
     session = _session_for(args, config.region)
     amplify_client = session.client("amplify", region_name=config.region)
+    iam_client = session.client("iam", region_name=config.region)
+
+    section("Amplify IAM service role")
+    role_info = amplify.ensure_service_role(iam_client, config, log=log)
+    if role_info.get("created"):
+        log("Waiting for new IAM role propagation...")
+        time.sleep(8)
 
     section("Amplify Hosting app")
     app = amplify.ensure_app(
@@ -200,6 +209,7 @@ def deploy_command(args: argparse.Namespace) -> int:
         environment_variables={"AMPLIFY_MONOREPO_APP_ROOT": AMPLIFY_APP_ROOT},
         access_token=access_token,
         existing_app_id=existing.get("app_id"),
+        iam_service_role_arn=role_info.get("role_arn"),
         log=log,
     )
     app_id = str(app["appId"])
@@ -311,6 +321,10 @@ def status_command(args: argparse.Namespace) -> int:
     print(f"  framework:      {resource.get('framework')}")
     print(f"  frontend URL:   {resource.get('frontend_url')}")
     print(f"  clone method:   {resource.get('repository_clone_method') or 'unknown'}")
+    print(
+        f"  service role:   {resource.get('iam_service_role_name') or 'unknown'} "
+        f"({resource.get('iam_service_role_arn') or 'not set'})"
+    )
     print(f"  last job:       {resource.get('last_job_id')} {resource.get('last_job_status')}")
 
     try:
@@ -373,9 +387,12 @@ def delete_command(args: argparse.Namespace) -> int:
 
     session = _session_for(args, config.region)
     client = session.client("amplify", region_name=config.region)
+    iam_client = session.client("iam", region_name=config.region)
     app_id = ((state or {}).get("resources", {}).get("amplify") or {}).get("app_id")
     section("Amplify Hosting app")
     amplify.delete_app(client, config, app_id=app_id, log=log)
+    section("Amplify IAM service role")
+    amplify.delete_service_role(iam_client, config, log=log)
 
     if state is not None:
         resources = state.get("resources") or {}
